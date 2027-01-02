@@ -1,0 +1,56 @@
+/* Off screen until the keyboard reaches it. */
+.skip-link {
+  position: absolute;
+  inset-block-start: 0.75rem;
+  inset-inline-start: 0.75rem;
+  z-index: 10;
+  padding: 0.7rem 1.1rem;
+  border-radius: 0.3em;
+  background: var(--text);
+  color: var(--wall);
+}
+
+.skip-link:not(:focus) { transform: translateY(-200%); }
+
+/* Wraps onto more lines when the text is large, so nothing gets cut off. */
+.menu,
+.menu__links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.menu {
+  justify-content: space-between;
+  column-gap: clamp(1.25rem, 3.6vw, 3.4rem);
+  padding: clamp(0.7rem, 2vw, 1.6rem) var(--gutter);
+}
+
+.menu__links { column-gap: clamp(0.9rem, 2.4vw, 2.4rem); }
+
+/* The padding makes each link tall enough to tap. */
+.menu a {
+  padding-block: 0.6rem;
+  white-space: nowrap;
+  text-decoration-line: none;
+}
+
+.menu .menu__home {
+  font-family: var(--font-headline);
+  font-size: 1.5em;
+  line-height: 1;
+}
+
+.menu a[aria-current] {
+  text-decoration-line: underline;
+  text-decoration-color: currentColor;
+  text-decoration-thickness: 0.11em;
+}
+
+@media (hover: hover) {
+  .menu a:hover { text-decoration-line: underline; }
+}
+
+@media (min-width: 48rem) {
+  .menu { justify-content: flex-start; }
+}
