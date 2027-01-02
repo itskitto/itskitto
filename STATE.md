@@ -3,7 +3,7 @@
 Updated January 2, 2027.
 
 **Current task:** none.
-**Next step:** step 7 in `SPEC.md`, the writing list. It needs Kitto's go-ahead.
+**Next step:** step 8 in `SPEC.md`, the post page, standing still. It needs Kitto's go-ahead.
 
 ## Finished
 
@@ -13,7 +13,8 @@ Updated January 2, 2027.
 - Step 4: the base. `RoomLayout.astro` holds the walls, type, menu and skip link, and each page picks a wall. Test pages are at `/test/green`, `/test/sand`, `/test/plum` and `/test/ink`.
 - Step 5: the "Keep the room still" switch, in the menu bar of every new page, and the motion tokens. The test pages have a candle and page fades to try it on.
 - Step 6: the beaded thread, the confetti button, the shared footer and a spacing scale. All are on the test pages, and each test page has its own footer line.
-- Not checked yet for steps 4 to 6: VoiceOver, high contrast mode, and a device with reduced motion really on. Reduced motion was only checked with a pretend setting. Kitto opened step 5 on an iPhone, and the page looked right. Step 6 hasn't been on a real phone.
+- Step 7: the writing list, at `/posts`. It reads the posts' own titles, descriptions, dates and `readTime`.
+- Not checked yet for steps 4 to 7: VoiceOver, high contrast mode, and a device with reduced motion really on. Reduced motion was only checked with a pretend setting. Kitto opened step 5 on an iPhone, and the page looked right. Kitto tried step 6 and called it perfect.
 
 ## Decisions
 
@@ -46,7 +47,7 @@ Kitto's.
 - Keep Resend and Turnstile for the contact form.
 - The switch sits in the menu bar. On a phone it takes a line of its own.
 
-## Notes from steps 4 to 6
+## Notes from steps 4 to 7
 
 - The old pages still use `BaseLayout.astro` and `global.css`. Nothing in `styles/room/` reaches them.
 - Link underlines on the dark walls use a lighter rust, `#e87028`. The palette's rust is too dim there, at 2.5 to 1 on green.
@@ -56,6 +57,9 @@ Kitto's.
 - The footer goes in the layout's own slot: `<SiteFooter slot="footer" line="..." />`. That keeps it outside `<main>`.
 - In the footer's design, the three plants sat small on the right on a phone. Now they fill the width.
 - `<Thread>` and `<Confetti>` work anywhere on a page. Pick beads that show up on that wall.
+- The post at the needle, "Leads and pipelines", is written in `src/pages/posts/index.astro`. Change it there when the next post changes.
+- A new post needs `readTime`, or it hangs on the thread without beads.
+- The posts themselves and the category pages still use the old design, until steps 8 and 19.
 - Delete `src/pages/test/` before going live, in step 19.
 
 ## Known issues on the current site

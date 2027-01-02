@@ -1,50 +1,43 @@
 ---
+// The writing list
 import { getCollection } from 'astro:content'
-import BaseLayout from '../../layouts/BaseLayout.astro'
-import Breadcrumb from '../../components/Breadcrumb.astro'
-import PostCard from '../../components/PostCard.astro'
-import ContactCTA from '../../components/ContactCTA.astro'
-import { SIDEBAR, STATUS_MESSAGES } from '../../config'
-import { getNav } from '../../lib/nav'
+import PostThread from '../../components/PostThread.astro'
+import SiteFooter from '../../components/SiteFooter.astro'
+import RoomLayout from '../../layouts/RoomLayout.astro'
 
-const allPosts = await getCollection('posts', ({ data }) =>
-  import.meta.env.PROD ? !data.draft : true
+// Drafts show on your computer, and never on the site.
+const posts = (await getCollection('posts', ({ data }) => !import.meta.env.PROD || !data.draft)).sort(
+  (a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime(),
 )
 
-const posts = [...allPosts].sort(
-  (a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime()
-)
-
-const nav = await getNav()
+// The post you're working on. It shows at the needle, without a link.
+const next = { title: 'Leads and pipelines', note: 'I’m still stringing this one.' }
 ---
 
-<BaseLayout
-  title="Posts — Nicholas Khrangtong"
-  description="Writing on software engineering, systems design, and the craft of building things that work."
-  sidebar={{
-    ...SIDEBAR,
-    nav,
-  }}
-  status={{ messages: STATUS_MESSAGES }}
+<RoomLayout
+  title="Writing"
+  description="Things I’ve written down, about CSS, React and open source."
+  wall="sand"
 >
-  <Breadcrumb crumbs={[{ label: 'Index', href: '/' }, { label: 'Posts' }]} />
-
-  <div class="post-list">
-    {posts.map((post) => <PostCard post={post} />)}
-    <ContactCTA
-      headline="Something on your mind?"
-      label="Get in touch →"
-      compact
-    />
+  <div class="writing">
+    <h1>Things I’ve written down</h1>
+    <p class="intro">There’s a bead for every minute it takes to read.</p>
+    <PostThread posts={posts} next={next} />
   </div>
-</BaseLayout>
+
+  <SiteFooter slot="footer" line="Did one of these stay with you?" />
+</RoomLayout>
 
 <style>
-  .post-list {
-    display: flex;
-    flex-direction: column;
-    gap: var(--s1);
-    max-inline-size: 44rem;
-    padding-block-start: var(--s1);
+  .writing {
+    max-inline-size: calc(66rem + 2 * var(--gutter));
+    margin-inline: auto;
+    padding: var(--space-xl) var(--gutter);
+  }
+
+  .intro {
+    margin-block: var(--space-s) var(--space-l);
+    color: var(--text-quiet);
+    font-size: 1.18em;
   }
 </style>

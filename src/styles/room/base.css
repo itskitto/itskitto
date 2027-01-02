@@ -16,6 +16,7 @@ body {
   font-family: var(--font-text);
   font-size: var(--text-body);
   line-height: 1.45;
+  overflow-wrap: break-word; /* A long word in very large text breaks before it runs off the side. */
 }
 
 h1, h2, h3 {
@@ -24,7 +25,6 @@ h1, h2, h3 {
   line-height: 1.16;
   letter-spacing: -0.015em;
   text-wrap: balance;
-  overflow-wrap: break-word;
 }
 
 h1 { font-size: var(--text-huge); }
