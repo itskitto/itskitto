@@ -8,6 +8,7 @@
   border-radius: 0.3em;
   background: var(--text);
   color: var(--wall);
+  text-decoration-color: currentColor;
 }
 
 .skip-link:not(:focus) { transform: translateY(-200%); }

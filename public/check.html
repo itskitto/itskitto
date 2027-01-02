@@ -1,0 +1,22 @@
+<!doctype html><meta charset=utf-8><title>check</title><style>body{margin:8px;font:13px/1.35 monospace;background:#fff;color:#111}#v{display:flex;gap:8px;align-items:flex-start}iframe{border:1px solid #999;flex:none}pre{white-space:pre-wrap}</style>
+<div id=v></div><pre id=o>running</pre>
+<script>
+const q=new URLSearchParams(location.search),v=document.getElementById('v'),o=document.getElementById('o')
+const frame=(src,w,h,fs,nojs)=>new Promise(r=>{const f=document.createElement('iframe');f.width=w;f.height=h;if(nojs)f.sandbox='allow-same-origin';f.onload=async()=>{const d=f.contentDocument;if(fs)d.documentElement.style.fontSize=fs;await d.fonts.ready;setTimeout(()=>r(f),250)};f.src=src;v.append(f)})
+;(async()=>{
+if(q.get('show')){const p=q.get('show');for(const [w,fs] of (q.get('w')||'390,320').split(',').map(s=>s.split('@')))await frame(p,+w,q.get('h')||820,fs,q.get('nojs'));o.textContent='shown';return}
+let t=''
+for(const p of ['green','sand','plum','ink'])for(const fs of ['','200%'])for(const w of [320,360,390,430,600,768,1024,1440,1920]){const f=await frame('/test/'+p+'/',w,800,fs);const e=f.contentDocument.documentElement;const bad=[...f.contentDocument.querySelectorAll('body *')].filter(x=>x.getBoundingClientRect().right>w+.5&&!x.matches('script,style')).map(x=>x.className||x.tagName);if(e.scrollWidth>w||bad.length)t+=`OVERFLOW ${p} ${w} ${fs} ${e.scrollWidth} ${bad}\n`;f.remove()}
+t+='overflow done\n'
+const f=await frame('/test/sand/',390,800);const d=f.contentDocument
+t+='targets '+[...d.querySelectorAll('.menu a, .test li a')].map(a=>{const b=a.getBoundingClientRect();return a.textContent.trim()+' '+b.width.toFixed(0)+'x'+b.height.toFixed(0)}).join(' | ')+'\n'
+t+='fonts '+[...d.fonts].map(x=>x.family+' '+x.weight+' '+x.style+' '+x.status).join(' | ')+'\n'
+t+='current '+[...d.querySelectorAll('[aria-current]')].map(a=>a.textContent.trim()+'='+a.getAttribute('aria-current'))+'\n'
+t+=[...d.head.querySelectorAll('title,meta,link')].map(m=>m.outerHTML).join('\n')+'\n'
+for(const s of d.styleSheets){let r='';const walk=(l,c)=>{for(const x of l){if(/motion/.test(x.conditionText||''))r+=x.cssText+'\n';else if(x.cssRules)walk(x.cssRules)}};walk(s.cssRules);t+='MOTION RULES '+(s.href||'inline')+'\n'+r.slice(0,1500)+'\n'}
+t+='animation props: '+[...d.styleSheets].flatMap(s=>[...s.cssRules]).filter(r=>/transition:|animation:/.test(r.cssText)).map(r=>r.cssText.slice(0,160)).join('\n')+'\n'
+for(const p of ['/','/posts/','/posts/react-18-tearing/','/projects/','/projects/sandbox/','/contact/']){const h=await(await fetch(p)).text();const css=[...h.matchAll(/href="([^"]+\.css)"/g)].map(m=>m[1]);let leak=/data-wall|Alegreya/.test(h);for(const c of css)leak=leak||/data-wall|Alegreya/.test(await(await fetch(c)).text());t+=`OLD ${p} css=${css} leak=${leak} title=${h.match(/<title>(.*?)<\/title>/)[1]}\n`}
+const im=await fetch('/share.jpg');t+='share.jpg '+im.status+' '+im.headers.get('content-type')
+f.remove();o.textContent=t+'\nALL DONE'
+})().catch(e=>o.textContent='ERR '+e.stack)
+</script>
