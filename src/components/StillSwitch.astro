@@ -1,0 +1,74 @@
+---
+// Stops everything that moves, whatever the visitor's device is set to.
+// CSS draws the switch from data-motion on <html>, so it's right before any script has run.
+---
+
+<button class="still-switch" type="button" role="switch" aria-checked="false">
+  Keep the room still
+  <span class="track"></span>
+</button>
+
+<script>
+  import { canMove, chooseMotion } from '../lib/motion'
+
+  const findSwitch = () => document.querySelector('.still-switch')
+
+  // What screen readers hear: on means still.
+  const announce = () => findSwitch()?.setAttribute('aria-checked', String(!canMove()))
+
+  document.addEventListener('motionchange', announce)
+
+  // Runs on the first page and after every page change, which brings a new button.
+  document.addEventListener('astro:page-load', () => {
+    announce()
+    findSwitch()?.addEventListener('click', () => chooseMotion(canMove() ? 'off' : 'on'))
+  })
+</script>
+
+<style>
+  .still-switch {
+    display: flex;
+    align-items: center;
+    gap: 0.6em;
+    margin-inline-start: auto;
+    padding: 0.6rem 0;
+    border: 0;
+    background: none;
+    color: var(--text-quiet);
+    cursor: pointer;
+  }
+
+  /* Without JavaScript the room is already still, and the switch couldn't do anything. */
+  :global(html:not([data-motion])) .still-switch { display: none; }
+
+  .track {
+    box-sizing: content-box;
+    inline-size: 1.8em;
+    block-size: 0.8em;
+    padding: 0.2em;
+    border: 2px solid;
+    border-radius: 1em;
+  }
+
+  /* The knob is all border, because high contrast mode hides backgrounds and keeps borders. */
+  .track::before {
+    content: '';
+    display: block;
+    inline-size: 0;
+    border: 0.4em solid;
+    border-radius: 50%;
+  }
+
+  :global([data-motion='off']) .track { background: currentColor; }
+
+  :global([data-motion='off']) .track::before {
+    border-color: var(--wall);
+    translate: 1em;
+  }
+
+  :global([data-motion='on']) .track::before { transition: translate var(--motion-smooth); }
+
+  @media (hover: hover) {
+    .still-switch:hover { color: var(--text); }
+  }
+</style>

@@ -1,6 +1,7 @@
 ---
 // The empty room every new page sits in: wall, type, menu and skip link.
 import { ClientRouter } from 'astro:transitions'
+import StillSwitch from '../components/StillSwitch.astro'
 import elsie from '../assets/fonts/elsie.woff2?url'
 import alegreyaSans from '../assets/fonts/alegreya-sans.woff2?url'
 import '../styles/room/index.css'
@@ -63,6 +64,17 @@ const current = (href: string) =>
     <meta property="og:image:alt" content="Kitto Khrangtong, software engineer and business operations consultant, beside a woven lamp and a potted palm." />
     <meta name="twitter:card" content="summary_large_image" />
 
+    <!-- May the room move? Decided here, before anything is drawn. src/lib/motion.ts takes over from there. -->
+    <script is:inline>
+      {
+        let motion = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'off' : 'on'
+        try {
+          motion = localStorage.getItem('room-motion') ?? motion
+        } catch {}
+        document.documentElement.dataset.motion = motion
+      }
+    </script>
+
     <ClientRouter />
   </head>
   <body>
@@ -75,6 +87,7 @@ const current = (href: string) =>
           <a href={href} aria-current={current(href)}>{label}</a>
         ))}
       </nav>
+      <StillSwitch />
     </header>
 
     <main id="content" tabindex="-1">

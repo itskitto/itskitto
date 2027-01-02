@@ -55,13 +55,12 @@ main:focus { outline: none; }
   section[data-wall] { background-image: none; }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  html { scroll-behavior: smooth; }
-}
+/* Everything is still until data-motion on <html> says "on". See src/lib/motion.ts. */
+[data-motion='on'] { scroll-behavior: smooth; }
 
-/* Browsers fade from one page to the next. With reduced motion, the new page is there at once. */
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) { animation: none; }
+/* Browsers fade from one page to the next. In a still room, the new page is there at once. */
+html:not([data-motion='on']) {
+  &::view-transition-group(*),
+  &::view-transition-old(*),
+  &::view-transition-new(*) { animation: none; }
 }

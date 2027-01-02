@@ -27,7 +27,18 @@ const { room, others } = Astro.props
 >
   <div class="test">
     <h1>An empty room</h1>
-    <p>This is the {room.name.toLowerCase()} wall, for {room.use}. Nothing in here moves yet.</p>
+    <p>This is the {room.name.toLowerCase()} wall, for {room.use}. The candle flickers and pages fade from one to the next, until you keep the room still.</p>
+
+    <svg class="candle" viewBox="0 -14 120 128" aria-hidden="true">
+      <path d="M40 42h40v62H40z" fill="#fbf1dc" />
+      <path d="M22 100h76c0 8-7 14-16 14H38c-9 0-16-6-16-14z" fill="#c44900" />
+      <path d="M40 43c12 4 28 4 40 0" stroke="#e6cfa2" stroke-width="2.4" fill="none" />
+      <path d="M60 42V31" stroke="#04151f" stroke-width="3" />
+      <g class="flame">
+        <path d="M60-8c12 15 15 21 15 28a15 15 0 0 1-30 0c0-7 3-13 15-28z" fill="#f0983a" />
+        <path d="M60 6c7 8 9 12 9 17a9 9 0 0 1-18 0c0-5 2-9 9-17z" fill="#ffe7ae" />
+      </g>
+    </svg>
 
     <h2>The other walls</h2>
     <ul>
@@ -57,4 +68,24 @@ const { room, others } = Astro.props
   ul { padding-inline-start: 1.2em; }
   li { padding-block: 0.4rem; }
   .quiet { color: var(--text-quiet); }
+
+  .candle {
+    inline-size: 8rem;
+    overflow: visible;
+  }
+
+  .flame {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+  }
+
+  :global([data-motion='on']) .flame { animation: flicker 1.9s ease-in-out infinite; }
+
+  @keyframes flicker {
+    0%, 100% { transform: skewX(-3deg); }
+    22% { transform: skewX(4deg) scale(0.95, 1.1); }
+    41% { transform: scale(1.04, 0.93); }
+    63% { transform: skewX(-6deg) scale(0.97, 1.08); }
+    80% { transform: skewX(3deg) scale(1.03, 0.92); }
+  }
 </style>
