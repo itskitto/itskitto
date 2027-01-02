@@ -1,0 +1,173 @@
+---
+// The footer every page but the homepage shares. Only the line and the link under it change.
+// Use it as <SiteFooter slot="footer" line="..." /> inside RoomLayout.
+import Thread from './Thread.astro'
+
+interface Props {
+  line: string
+  /** Kitto's email address, unless a page has something better to offer. */
+  link?: { text: string; href: string }
+}
+
+const { line, link = { text: 'kitto@itskitto.dev', href: 'mailto:kitto@itskitto.dev' } } = Astro.props
+
+const ELSEWHERE = [
+  { label: 'LinkedIn', href: 'https://linkedin.com/in/nicholaskhrangtong' },
+  { label: 'GitHub', href: 'https://github.com/itskitto' },
+  { label: 'X', href: 'https://x.com/itskitto_dev' },
+  { label: 'Resume', href: '/resume.pdf' },
+]
+---
+
+<footer data-wall="ink">
+  <div class="words">
+    <h2>{line}</h2>
+    <p class="link"><a href={link.href}>{link.text}</a></p>
+    <Thread beads={['disc sand', 'round rust', 'disc wood', 'round green', 'disc sand']} at={64} />
+    <ul class="elsewhere" role="list">
+      {ELSEWHERE.map(({ label, href }) => <li><a href={href}>{label}</a></li>)}
+    </ul>
+  </div>
+
+  <div class="plants" aria-hidden="true">
+    <svg class="plant" viewBox="0 0 64 100">
+      <g class="leaves">
+        <path class="leaf-dark" d="M30 74C20 58 18 36 24 20c8 14 10 36 8 54z"></path>
+        <path class="leaf" d="M34 74C32 54 34 30 42 14c5 20 3 42-4 60z"></path>
+        <path class="leaf-light" d="M26 74C16 66 11 52 12 40c9 8 15 20 17 34zM39 74c2-14 6-24 14-32 1 14-3 24-11 32z"></path>
+      </g>
+      <path class="rust" d="M14 72h36l-5 26H19z"></path>
+      <path class="line sand" d="m17 82 5-5 5 5 5-5 5 5 5-5 5 5M19 90h26"></path>
+    </svg>
+    <svg class="plant" viewBox="0 0 64 100">
+      <g class="leaves">
+        <path class="line stem" d="M31 74c-2-16-6-24-10-30M33 74c2-20 6-30 11-38"></path>
+        <path class="leaf-light" d="M22 50C8 52 2 42 6 30l8 5-3-9c8-5 18 0 20 8l-7 2 7 4c0 6-4 9-9 10z"></path>
+        <path class="leaf" d="M42 40c-10-4-12-16-5-26l6 8 1-11c11 0 17 8 16 18l-8-1 6 7c-4 6-10 7-16 5z"></path>
+      </g>
+      <path class="sand" d="M16 72h32c2 12-3 20-9 26H25c-6-6-11-14-9-26z"></path>
+      <path class="line plum" d="M17 80h30M19 87h26"></path>
+    </svg>
+    <svg class="plant" viewBox="0 0 64 100">
+      <g class="leaves">
+        <path class="line stem" d="M32 74V50"></path>
+        <path class="leaf-light" d="M31 62C14 62 6 52 6 42c12-2 22 6 25 20zM33 62c17 0 25-10 25-20-12-2-22 6-25 20z"></path>
+        <path class="leaf" d="M32 56c-12-10-12-28 0-40 12 12 12 30 0 40z"></path>
+        <path class="line rust" d="M32 54V22M30 60C22 58 14 52 9 45M34 60c8-2 16-8 21-15"></path>
+      </g>
+      <path class="clay" d="M12 72h40v6h-3l-4 20H19l-4-20h-3z"></path>
+      <path class="line dots plum" d="M21 88h.1M28 88h.1M35 88h.1M42 88h.1"></path>
+    </svg>
+  </div>
+</footer>
+
+<script>
+  import { canMove } from '../lib/motion'
+
+  // A plant leans away for a moment when a mouse passes or a finger taps it. The CSS below does the moving.
+  document.addEventListener('astro:page-load', () => {
+    for (const plant of document.querySelectorAll('.plant')) {
+      const settle = () => plant.classList.remove('leans')
+      plant.addEventListener('pointerenter', () => { if (canMove()) plant.classList.add('leans') })
+      plant.addEventListener('animationend', settle)
+      plant.addEventListener('animationcancel', settle) // The room went still halfway.
+    }
+  })
+</script>
+
+<style>
+  footer {
+    display: grid;
+    gap: var(--space-l) clamp(2rem, 6vw, 7rem);
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--space-xl) var(--gutter) 0;
+    /* The floor the plants stand on */
+    border-block-end: clamp(1rem, 2vw, 1.8rem) solid #5b3646;
+    overflow: clip;
+  }
+
+  h2 { font-size: var(--text-title); }
+
+  .link {
+    margin-block: var(--space-s) var(--space-m);
+    font-size: 1.25em;
+    overflow-wrap: anywhere;
+  }
+
+  .link a {
+    display: inline-block;
+    padding-block: var(--space-xs);
+  }
+
+  .elsewhere {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: clamp(1.1rem, 2.4vw, 2rem);
+    padding: 0;
+    list-style: none;
+    font-size: 1.15em;
+  }
+
+  .elsewhere a {
+    display: inline-block;
+    padding-block: 0.6rem;
+  }
+
+  .plants {
+    display: flex;
+    justify-content: flex-end;
+    align-items: flex-end;
+    gap: clamp(1.2rem, 2.4vw, 2.2rem);
+  }
+
+  .plant {
+    flex: none;
+    inline-size: clamp(4rem, 7.5vw, 7.5rem);
+    margin-block-end: -3px; /* The pots end a little above the edge of their drawing. */
+    overflow: visible;
+  }
+
+  @media (min-width: 48rem) {
+    footer { grid-template-columns: minmax(0, 1fr) auto; }
+    .words { padding-block-end: var(--space-l); }
+  }
+
+  .leaf-dark { fill: var(--leaf-dark); }
+  .leaf { fill: var(--leaf); }
+  .leaf-light { fill: var(--leaf-light); }
+  .rust { fill: var(--rust); stroke: var(--rust); }
+  .sand { fill: var(--sand); stroke: var(--sand); }
+  .plum { stroke: var(--plum); }
+  .stem { stroke: var(--leaf); }
+  .clay { fill: #a06a4a; }
+
+  /* A shape has no outline, and a line has no fill. */
+  path:not(.line) { stroke: none; }
+
+  .line {
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .line.stem { stroke-width: 2.6; }
+  .line.dots { stroke-width: 4; }
+
+  /* Leaves turn around the point where they meet the pot. */
+  .leaves {
+    transform-box: view-box;
+    transform-origin: 32px 74px;
+  }
+
+  .plant { --lean: 7deg; }
+  .plant:nth-child(2) { --lean: -7deg; }
+
+  :global([data-motion='on']) .leans .leaves { animation: lean 1.3s ease-in-out; }
+
+  @keyframes lean {
+    18% { transform: rotate(var(--lean)); }
+    42% { transform: rotate(calc(var(--lean) * -0.55)); }
+    68% { transform: rotate(calc(var(--lean) * 0.25)); }
+  }
+</style>

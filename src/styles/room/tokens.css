@@ -9,6 +9,11 @@
   /* Rust, one step lighter. Plain rust is too dim for thin lines on green and plum. */
   --rust-lit: #e87028;
 
+  /* Leaf greens: the palette's green and sand, mixed */
+  --leaf-dark: #3c5b4d;
+  --leaf: #55705a;
+  --leaf-light: #7d8c63;
+
   --font-headline: 'Elsie', 'Elsie fallback', serif;
   --font-text: 'Alegreya Sans', system-ui, sans-serif;
 
@@ -16,7 +21,16 @@
      so zooming in can still make the text twice as big. */
   --text-body: clamp(1.15rem, 1.1rem + 0.25vw, 1.35rem);
   --text-large: clamp(1.55rem, 1.2rem + 1.5vw, 2.7rem);
+  --text-title: clamp(1.9rem, 1.3rem + 2.5vw, 3.7rem);
   --text-huge: clamp(2rem, 1rem + 4vw, 5rem);
+
+  /* Space between things. Each step is about twice the one before, and the two big ones
+     grow with the screen: xs and s inside a piece, m between pieces, l and xl between parts of a page. */
+  --space-xs: 0.35rem;
+  --space-s: 0.7rem;
+  --space-m: 1.25rem;
+  --space-l: clamp(1.75rem, 1.2rem + 2.5vw, 3rem);
+  --space-xl: clamp(3.5rem, 2.4rem + 4.5vw, 6rem);
 
   /* Space between the page and the edge of the screen */
   --gutter: clamp(1.25rem, 5vw, 5.5rem);
@@ -47,12 +61,13 @@
 }
 
 /* The four walls. Each sets the colors that read well on it.
-   Goes on <html> through RoomLayout, or on any section with its own wall. */
+   Goes on <html> through RoomLayout, or on any part of a page with its own wall. */
 [data-wall] {
   color-scheme: dark;
   --text: var(--sand);
   --text-quiet: #d9c59a;
   --line: var(--rust-lit);
+  --string: #8f7a59;
 }
 
 [data-wall='green'] { --wall: var(--green); }
@@ -65,4 +80,5 @@
   --text: var(--ink);
   --text-quiet: #5b4534;
   --line: var(--rust);
+  --string: #7a5a3c;
 }

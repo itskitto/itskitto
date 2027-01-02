@@ -1,0 +1,199 @@
+---
+// Beads on a thread. It rings like a string when you touch it, and hangs straight in a still room.
+// The server draws it hanging still. The script only adds the ringing.
+
+type Shape = 'round' | 'disc' | 'barrel'
+type Color = 'rust' | 'green' | 'wood' | 'plum' | 'sand'
+
+interface Props {
+  /** In order, like ['disc sand', 'round rust']. */
+  beads: `${Shape} ${Color}`[]
+  /** Where the first bead hangs, in percent of the thread's width. */
+  at?: number
+}
+
+const { beads, at = 60 } = Astro.props
+---
+
+<beaded-thread aria-hidden="true">
+  <svg viewBox="0 0 100 44" preserveAspectRatio="none"><path d="M0 22Q50 22 100 22"></path></svg>
+  <span class="beads" style={`inset-inline-start: ${at}%`}>
+    {beads.map((bead) => <span class:list={['bead', bead]} />)}
+  </span>
+</beaded-thread>
+
+<script>
+  import { canMove } from '../lib/motion'
+
+  const MIDDLE = 22 // The string hangs halfway down its 44px box.
+
+  // A custom element, so each thread on a page keeps track of its own swing.
+  // The browser calls connectedCallback for every thread, also after a page change.
+  class BeadedThread extends HTMLElement {
+    string!: SVGPathElement
+    beads: { bead: HTMLElement; x: number }[] = []
+
+    // Two springs: the string bends up and down, and the beads slide along it. In pixels.
+    bend = 0
+    bendSpeed = 0
+    slide = 0
+    slideSpeed = 0
+
+    held = false // The mouse is pushing the string.
+    frame = 0 // The next frame's id. 0 means it's hanging still.
+    lastTime = 0
+    watcher?: IntersectionObserver
+
+    connectedCallback() {
+      this.string = this.querySelector('path')!
+
+      // A mouse bends the string and lets go. A finger plucks it.
+      this.addEventListener('pointermove', (event) => {
+        if (event.pointerType !== 'mouse' || !canMove()) return
+        const fromMiddle = event.clientY - this.getBoundingClientRect().top - MIDDLE
+        this.held = true
+        this.bend = Math.max(-18, Math.min(18, fromMiddle))
+        this.bendSpeed = 0
+        this.start()
+      })
+      this.addEventListener('pointerleave', () => { this.held = false })
+      this.addEventListener('pointerdown', (event) => {
+        if (event.pointerType !== 'mouse') this.pluck(1)
+      })
+
+      // One soft ring the first time it scrolls into view.
+      this.watcher = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) return
+        this.watcher?.disconnect()
+        this.pluck(0.6)
+      }, { rootMargin: '0px 0px -18% 0px' })
+      this.watcher.observe(this)
+    }
+
+    disconnectedCallback() {
+      this.watcher?.disconnect()
+      cancelAnimationFrame(this.frame)
+    }
+
+    pluck(strength: number) {
+      if (!canMove()) return
+      this.start()
+      this.bendSpeed += 230 * strength
+      // The beads slide toward the middle, where there's room.
+      const onTheRight = this.beads[0]?.x > this.clientWidth / 2
+      this.slideSpeed += (onTheRight ? -260 : 155) * strength
+    }
+
+    start() {
+      if (this.frame) return
+      const edge = this.getBoundingClientRect().left
+      this.beads = [...this.querySelectorAll<HTMLElement>('.bead')].map((bead) => {
+        const { left, width } = bead.getBoundingClientRect()
+        return { bead, x: left - edge + width / 2 }
+      })
+      this.lastTime = performance.now()
+      this.frame = requestAnimationFrame(this.move)
+    }
+
+    move = (now: number) => {
+      if (!canMove()) return this.rest()
+
+      // Four small steps per frame keep the springs steady on slow screens.
+      const time = Math.min(0.032, Math.max(0, (now - this.lastTime) / 1000)) / 4
+      this.lastTime = now
+      for (let i = 0; i < 4; i++) {
+        if (!this.held) {
+          this.bendSpeed += (-620 * this.bend - 6 * this.bendSpeed) * time
+          this.bend += this.bendSpeed * time
+        }
+        this.slideSpeed += (-130 * this.slide - 11 * this.slideSpeed) * time
+        this.slide += this.slideSpeed * time
+      }
+      this.draw()
+
+      const swing = Math.abs(this.bend) + Math.abs(this.slide)
+      const speed = Math.abs(this.bendSpeed) + Math.abs(this.slideSpeed)
+      if (this.held || swing + speed / 20 > 0.12) this.frame = requestAnimationFrame(this.move)
+      else this.rest()
+    }
+
+    rest() {
+      this.bend = this.bendSpeed = this.slide = this.slideSpeed = 0
+      this.held = false
+      this.frame = 0
+      this.draw()
+    }
+
+    draw() {
+      this.string.setAttribute('d', `M0 ${MIDDLE}Q50 ${MIDDLE + this.bend * 2} 100 ${MIDDLE}`)
+      const width = this.clientWidth
+      for (const { bead, x } of this.beads) {
+        const along = (x + this.slide) / width // 0 at the start of the string, 1 at the end
+        const down = 4 * along * (1 - along) * this.bend
+        const tilt = Math.atan((4 * this.bend * (1 - 2 * along)) / width)
+        bead.style.transform = `translate(${this.slide}px, ${down}px) rotate(${tilt}rad)`
+      }
+    }
+  }
+
+  customElements.define('beaded-thread', BeadedThread)
+</script>
+
+<style>
+  /* Pixels, because the script counts in them too. */
+  beaded-thread {
+    display: block;
+    position: relative;
+    block-size: 44px;
+    touch-action: pan-y;
+  }
+
+  svg {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+  }
+
+  path {
+    fill: none;
+    stroke: var(--string);
+    stroke-width: 1.5;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .beads {
+    position: absolute;
+    inset-block: 0;
+    display: flex;
+    align-items: center;
+    gap: 1px;
+  }
+
+  .bead {
+    flex: none;
+    position: relative;
+    forced-color-adjust: none;
+  }
+
+  /* The shine */
+  .bead::before {
+    content: '';
+    position: absolute;
+    inset: 2.5px 20% auto;
+    block-size: 20%;
+    border-radius: 2px;
+    background: #fff3;
+  }
+
+  .round { inline-size: 20px; block-size: 20px; border-radius: 10px; }
+  .disc { inline-size: 6px; block-size: 17px; border-radius: 3px; }
+  .barrel { inline-size: 30px; block-size: 14px; border-radius: 7px; }
+
+  .rust { background: var(--rust); }
+  .green { background: var(--green); }
+  .wood { background: #a8763c; }
+  .plum { background: var(--plum); }
+  .sand { background: var(--sand); }
+</style>

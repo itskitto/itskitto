@@ -1,0 +1,224 @@
+---
+// A button that throws confetti: leaves, diamonds and bits of thread.
+// In a still room, a few leaves fade in around the button and out again.
+---
+
+<button class="confetti" type="button" aria-label="Throw some confetti"><span class="popper">🎉</span></button>
+
+<script>
+  import { canMove } from '../lib/motion'
+
+  const COLORS = ['#efd6ac', '#c44900', '#7d8c63', '#55705a']
+
+  // Each shape is drawn around 0,0.
+  type Shape = (pen: CanvasRenderingContext2D, size: number) => void
+
+  const leaf: Shape = (pen, size) => {
+    pen.beginPath()
+    pen.moveTo(0, -size * 1.3)
+    pen.quadraticCurveTo(size * 0.8, 0, 0, size * 1.3)
+    pen.quadraticCurveTo(-size * 0.8, 0, 0, -size * 1.3)
+    pen.fill()
+  }
+
+  const diamond: Shape = (pen, size) => {
+    pen.beginPath()
+    pen.moveTo(0, -size)
+    pen.lineTo(size * 0.7, 0)
+    pen.lineTo(0, size)
+    pen.lineTo(-size * 0.7, 0)
+    pen.fill()
+  }
+
+  const thread: Shape = (pen, size) => pen.fillRect(-size * 0.14, -size * 1.3, size * 0.28, size * 2.6)
+
+  const SHAPES = [leaf, diamond, leaf, thread]
+
+  const random = (from: number, to: number) => from + Math.random() * (to - from)
+
+  /** A see-through sheet over the part of the page you're looking at. It scrolls with the page. */
+  function newSheet() {
+    const { clientWidth: width, clientHeight: height } = document.documentElement
+    const sharpness = Math.min(devicePixelRatio, 2)
+    const canvas = document.createElement('canvas')
+    canvas.className = 'confetti-sheet'
+    canvas.setAttribute('aria-hidden', 'true')
+    canvas.width = width * sharpness
+    canvas.height = height * sharpness
+    canvas.style.width = `${width}px`
+    canvas.style.height = `${height}px`
+    canvas.style.top = `${Math.max(0, scrollY)}px`
+    document.body.append(canvas)
+
+    const pen = canvas.getContext('2d')!
+    pen.scale(sharpness, sharpness)
+    return { canvas, pen, width, height }
+  }
+
+  /** The middle of the button, measured on a sheet. */
+  function middleOf(button: Element, canvas: HTMLCanvasElement) {
+    const from = button.getBoundingClientRect()
+    const sheet = canvas.getBoundingClientRect()
+    return { x: from.left + from.width / 2 - sheet.left, y: from.top + from.height / 2 - sheet.top }
+  }
+
+  // ---- The room may move: a burst that falls
+
+  interface Piece {
+    x: number
+    y: number
+    speedX: number
+    speedY: number
+    turn: number
+    turnSpeed: number
+    flutter: number
+    size: number
+    color: string
+    shape: Shape
+    life: number // in frames
+  }
+
+  let falling: ReturnType<typeof newSheet> | undefined
+  let pieces: Piece[] = []
+  let lastTime = 0
+
+  function burst(button: Element) {
+    const alreadyFalling = falling?.canvas.isConnected
+    if (!alreadyFalling) {
+      falling = newSheet()
+      pieces = []
+    }
+    const { x, y } = middleOf(button, falling!.canvas)
+    for (let i = 0; i < 90; i++) {
+      const angle = -Math.PI / 2 + random(-0.58, 0.58) // upward, a little to either side
+      const speed = random(7.6, 20.4)
+      pieces.push({
+        x,
+        y,
+        speedX: Math.cos(angle) * speed,
+        speedY: Math.sin(angle) * speed,
+        turn: random(0, 6),
+        turnSpeed: random(-0.15, 0.15),
+        flutter: random(0, 6),
+        size: random(5, 11),
+        color: COLORS[i % COLORS.length],
+        shape: SHAPES[i % SHAPES.length],
+        life: random(110, 170),
+      })
+    }
+    pieces = pieces.slice(-400) // So pressing it a lot doesn't slow the page down.
+    if (!alreadyFalling) {
+      lastTime = performance.now()
+      requestAnimationFrame(fall)
+    }
+  }
+
+  function fall(now: number) {
+    const { canvas, pen, width, height } = falling!
+    pieces = pieces.filter((piece) => piece.life > 0 && piece.y < height + 40)
+    // Done, or someone just asked for a still room, or the page changed.
+    if (!pieces.length || !canMove() || !canvas.isConnected) return canvas.remove()
+
+    // 1 on a screen with 60 frames a second, 0.5 on one with 120.
+    const frames = Math.min(2, Math.max(0, now - lastTime) / 16.7)
+    lastTime = now
+
+    pen.clearRect(0, 0, width, height)
+    for (const piece of pieces) {
+      const drag = 0.93 ** frames
+      piece.speedX *= drag
+      piece.speedY = piece.speedY * drag + 0.32 * frames
+      piece.flutter += 0.09 * frames
+      piece.x += (piece.speedX + Math.sin(piece.flutter) * 0.7) * frames
+      piece.y += piece.speedY * frames
+      piece.turn += piece.turnSpeed * frames
+      piece.life -= frames
+
+      pen.save()
+      pen.globalAlpha = Math.max(0, Math.min(1, piece.life / 30))
+      pen.translate(piece.x, piece.y)
+      pen.rotate(piece.turn)
+      pen.scale(1, 0.45 + 0.55 * Math.abs(Math.cos(piece.flutter)))
+      pen.fillStyle = piece.color
+      piece.shape(pen, piece.size)
+      pen.restore()
+    }
+    requestAnimationFrame(fall)
+  }
+
+  // ---- A still room: a few leaves that fade in and out
+
+  let leaves: HTMLCanvasElement | undefined
+
+  function showLeaves(button: Element) {
+    leaves?.remove()
+    const { canvas, pen } = newSheet()
+    leaves = canvas
+    const { x, y } = middleOf(button, canvas)
+    const count = 9
+    for (let i = 0; i < count; i++) {
+      const angle = (i / count) * Math.PI * 2 + random(-0.2, 0.2)
+      const distance = random(48, 84)
+      pen.save()
+      pen.translate(x + Math.cos(angle) * distance, y + Math.sin(angle) * distance)
+      pen.rotate(random(0, 6))
+      pen.fillStyle = COLORS[i % COLORS.length]
+      leaf(pen, random(9, 13))
+      pen.restore()
+    }
+    const fade = canvas.animate(
+      [{ opacity: 0 }, { opacity: 1, offset: 0.12 }, { opacity: 1, offset: 0.75 }, { opacity: 0 }],
+      2600,
+    )
+    fade.onfinish = () => canvas.remove()
+  }
+
+  // Runs on the first page and after every page change, which brings new buttons.
+  document.addEventListener('astro:page-load', () => {
+    for (const button of document.querySelectorAll('.confetti')) {
+      button.addEventListener('click', () => (canMove() ? burst(button) : showLeaves(button)))
+    }
+  })
+</script>
+
+<style>
+  .confetti {
+    padding: 0.3em;
+    /* Keeps the button big enough to tap without pushing the lines of a heading apart. */
+    margin-block: -0.3em;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    font-size: 0.9em;
+    line-height: 1;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+  }
+
+  /* Without JavaScript the button couldn't do anything. */
+  :global(html:not([data-motion])) .confetti { display: none; }
+
+  /* The popper moves and the button doesn't, so the pointer never slips off it. */
+  .popper { display: inline-block; }
+
+  @media (hover: hover) {
+    .confetti:hover { background: color-mix(in srgb, currentColor 16%, transparent); }
+    :global([data-motion='on']) .confetti:hover .popper { animation: bounce var(--motion-bouncy); }
+  }
+
+  :global([data-motion='on']) .confetti:active .popper { transform: scale(1.1, 0.82); }
+
+  @keyframes bounce {
+    12% { transform: rotate(14deg) scale(1.15); }
+  }
+
+  /* The script makes this one, so it needs a global name. */
+  :global(.confetti-sheet) {
+    position: absolute;
+    inset-inline-start: 0;
+    z-index: 30;
+    pointer-events: none;
+  }
+</style>
