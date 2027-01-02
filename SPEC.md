@@ -48,7 +48,7 @@ Build the still version first. Movement is added on top, only when the room may 
 
 - `data-motion` on `<html>` says whether the room may move, `on` or `off`. It follows the device's reduced motion setting until the visitor presses "Keep the room still", and then it follows the switch.
 - In CSS, movement goes under `[data-motion='on']`, or `:global([data-motion='on']) .flame` inside an Astro component. Don't use `@media (prefers-reduced-motion)` for it, because a media query can't see the switch.
-- Scripts ask `canMove()` from `src/lib/motion.ts` before they move something. If it keeps moving, they listen for `motionchange` and stop.
+- Scripts ask `canMove()` from `src/lib/motion.ts` before they move something. If it keeps moving, they ask again on every frame, or listen for `motionchange`, and stop.
 - Without JavaScript there's no `data-motion`, so everything is still and the switch is hidden.
 - `tokens.css` has four rhythms: `--motion-quick`, `--motion-fade`, `--motion-smooth` and `--motion-bouncy`. A fade is fine in a still room. The other three need `[data-motion='on']`.
 - "Reduced motion" below means a still room, whether the device or the switch asked for it.

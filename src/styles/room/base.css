@@ -2,13 +2,16 @@ html { background-color: var(--wall); }
 
 /* The painted wall: a gray brush texture, tinted by the wall's color. */
 body,
-section[data-wall] {
+body [data-wall] {
   background: var(--wall) url('../../assets/room/wall.webp') 0 0 / 900px;
   background-blend-mode: soft-light;
   color: var(--text);
 }
 
+/* Menu, content, footer. On a short page the content stretches, so the footer stays at the bottom. */
 body {
+  display: grid;
+  grid-template: auto 1fr auto / minmax(0, 1fr);
   min-block-size: 100svh;
   font-family: var(--font-text);
   font-size: var(--text-body);
@@ -52,7 +55,7 @@ main:focus { outline: none; }
 /* High contrast mode picks its own colors, so the texture only gets in the way. */
 @media (forced-colors: active) {
   body,
-  section[data-wall] { background-image: none; }
+  body [data-wall] { background-image: none; }
 }
 
 /* Everything is still until data-motion on <html> says "on". See src/lib/motion.ts. */

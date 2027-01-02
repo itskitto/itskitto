@@ -1,13 +1,23 @@
 ---
 // A test page for the base, one for each wall. Delete this folder before the new site goes live.
+import Confetti from '../../components/Confetti.astro'
+import SiteFooter from '../../components/SiteFooter.astro'
+import Thread from '../../components/Thread.astro'
 import RoomLayout from '../../layouts/RoomLayout.astro'
 
 export function getStaticPaths() {
   const rooms = [
-    { wall: 'green', name: 'Green', use: 'the homepage' },
-    { wall: 'sand', name: 'Sand', use: 'the writing list', section: '/posts' },
-    { wall: 'plum', name: 'Plum', use: 'the contact page', section: '/contact' },
-    { wall: 'ink', name: 'Ink', use: 'the wrong address page' },
+    { wall: 'green', name: 'Green', use: 'the homepage and posts', line: 'Want to talk about this one?' },
+    { wall: 'sand', name: 'Sand', use: 'the writing list', section: '/posts', line: 'Did one of these stay with you?' },
+    {
+      wall: 'plum',
+      name: 'Plum',
+      use: 'the contact page',
+      section: '/contact',
+      line: 'Rather have a look around first?',
+      link: { text: 'Start with my writing', href: '/posts' },
+    },
+    { wall: 'ink', name: 'Ink', use: 'the wrong address page', line: 'Still can’t find it?' },
   ]
   return rooms.map((room) => ({
     params: { wall: room.wall },
@@ -16,6 +26,8 @@ export function getStaticPaths() {
 }
 
 const { room, others } = Astro.props
+// A sand bead would vanish on the sand wall.
+const small = room.wall === 'sand' ? 'disc plum' : 'disc sand'
 ---
 
 <RoomLayout
@@ -40,6 +52,13 @@ const { room, others } = Astro.props
       </g>
     </svg>
 
+    <h2>A beaded thread</h2>
+    <p>Run your mouse across it, or tap it, and it rings like a string. In a still room it hangs straight.</p>
+    <Thread beads={['round rust', small, 'barrel wood', small, 'disc rust']} at={52} />
+
+    <h2>Thank you for reading <Confetti /></h2>
+    <p>Press the popper. In a still room, a few leaves fade in around it instead.</p>
+
     <h2>The other walls</h2>
     <ul>
       {others.map(({ wall, name, use }) => (
@@ -54,17 +73,19 @@ const { room, others } = Astro.props
     </p>
     <p class="quiet">Quieter text, for dates and small notes.</p>
   </div>
+
+  <SiteFooter slot="footer" line={room.line} link={room.link} />
 </RoomLayout>
 
 <style>
   .test {
     display: grid;
-    gap: 1.2rem;
+    gap: var(--space-m);
     max-inline-size: 44rem;
-    padding: clamp(2rem, 8vw, 6rem) var(--gutter);
+    padding: var(--space-l) var(--gutter) var(--space-xl);
   }
 
-  h2 { margin-block-start: 1.5rem; }
+  h2 { margin-block-start: var(--space-l); }
   ul { padding-inline-start: 1.2em; }
   li { padding-block: 0.4rem; }
   .quiet { color: var(--text-quiet); }

@@ -3,7 +3,7 @@
 Updated January 2, 2027.
 
 **Current task:** none.
-**Next step:** Kitto tries steps 4 and 5 on a phone. Then step 6 in `SPEC.md`, the beaded thread, confetti and shared footer, with a spacing scale. It needs Kitto's go-ahead.
+**Next step:** step 7 in `SPEC.md`, the writing list. It needs Kitto's go-ahead.
 
 ## Finished
 
@@ -12,7 +12,8 @@ Updated January 2, 2027.
 - Step 3: skipped. Kitto closed pull request 3, so today's contact page stays as it is until step 14 replaces it. The working fix is on the `fix-contact` branch.
 - Step 4: the base. `RoomLayout.astro` holds the walls, type, menu and skip link, and each page picks a wall. Test pages are at `/test/green`, `/test/sand`, `/test/plum` and `/test/ink`.
 - Step 5: the "Keep the room still" switch, in the menu bar of every new page, and the motion tokens. The test pages have a candle and page fades to try it on.
-- Not checked yet for steps 4 and 5: a real iPhone, VoiceOver, high contrast mode, and a device with reduced motion really on. Reduced motion was only checked with a pretend setting.
+- Step 6: the beaded thread, the confetti button, the shared footer and a spacing scale. All are on the test pages, and each test page has its own footer line.
+- Not checked yet for steps 4 to 6: VoiceOver, high contrast mode, and a device with reduced motion really on. Reduced motion was only checked with a pretend setting. Kitto opened step 5 on an iPhone, and the page looked right. Step 6 hasn't been on a real phone.
 
 ## Decisions
 
@@ -29,6 +30,7 @@ Kitto's.
 9. **The bookshelf holds plain books for now.** Later, visitors can open them and see what Kitto has read.
 10. **Visitors get a "Keep the room still" switch.**
 11. **Site code starts only when Kitto says so,** and the README stays as it is.
+12. **Steps go straight to the `lamplight` branch,** with no pull request for each. Kitto merges once, at the end.
 
 ## Still to decide
 
@@ -42,16 +44,18 @@ Kitto's.
 ## Suggested, not decided
 
 - Keep Resend and Turnstile for the contact form.
-- Build on the `lamplight` branch and merge once, at the end.
 - The switch sits in the menu bar. On a phone it takes a line of its own.
 
-## Notes from steps 4 and 5
+## Notes from steps 4 to 6
 
 - The old pages still use `BaseLayout.astro` and `global.css`. Nothing in `styles/room/` reaches them.
 - Link underlines on the dark walls use a lighter rust, `#e87028`. The palette's rust is too dim there, at 2.5 to 1 on green.
 - `base.css` turns off page fades in a still room, because Astro only does it for the device setting, and only on pages with a `transition:` attribute.
 - The old pages don't know about the switch. Going to one still fades.
 - `astro.config.ts` now sets the site's address, so shared links can show `public/share.jpg`.
+- The footer goes in the layout's own slot: `<SiteFooter slot="footer" line="..." />`. That keeps it outside `<main>`.
+- In the footer's design, the three plants sat small on the right on a phone. Now they fill the width.
+- `<Thread>` and `<Confetti>` work anywhere on a page. Pick beads that show up on that wall.
 - Delete `src/pages/test/` before going live, in step 19.
 
 ## Known issues on the current site

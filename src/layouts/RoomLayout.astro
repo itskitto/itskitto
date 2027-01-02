@@ -93,5 +93,8 @@ const current = (href: string) =>
     <main id="content" tabindex="-1">
       <slot />
     </main>
+
+    {/* After the content: <SiteFooter slot="footer" line="..." /> */}
+    <slot name="footer" />
   </body>
 </html>
