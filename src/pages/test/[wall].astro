@@ -26,6 +26,8 @@ export function getStaticPaths() {
 }
 
 const { room, others } = Astro.props
+// A sand bead would vanish on the sand wall.
+const small = room.wall === 'sand' ? 'disc plum' : 'disc sand'
 ---
 
 <RoomLayout
@@ -52,7 +54,7 @@ const { room, others } = Astro.props
 
     <h2>A beaded thread</h2>
     <p>Run your mouse across it, or tap it, and it rings like a string. In a still room it hangs straight.</p>
-    <Thread beads={['round rust', 'disc sand', 'barrel wood', 'disc sand', 'disc rust']} at={52} />
+    <Thread beads={['round rust', small, 'barrel wood', small, 'disc rust']} at={52} />
 
     <h2>Thank you for reading <Confetti /></h2>
     <p>Press the popper. In a still room, a few leaves fade in around it instead.</p>
