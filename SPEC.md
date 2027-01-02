@@ -44,10 +44,14 @@ The comparison bars at the bottom of some designs are only for looking at versio
 
 ## Motion
 
-Build the still version first. Movement is added on top, only for visitors who haven't asked for less.
+Build the still version first. Movement is added on top, only when the room may move.
 
-- Loops live inside `@media (prefers-reduced-motion: no-preference)`. Today's `reset.css` shortens every animation to almost nothing, which makes an endless loop flash and cuts out soft fades. Step 4 replaces it.
-- Scripts ask one place, `src/lib/motion.ts`, whether something may move. Astro turns off its own page transitions for the system setting, so that file only has to cover them if the site gets its own switch.
+- `data-motion` on `<html>` says whether the room may move, `on` or `off`. It follows the device's reduced motion setting until the visitor presses "Keep the room still", and then it follows the switch.
+- In CSS, movement goes under `[data-motion='on']`, or `:global([data-motion='on']) .flame` inside an Astro component. Don't use `@media (prefers-reduced-motion)` for it, because a media query can't see the switch.
+- Scripts ask `canMove()` from `src/lib/motion.ts` before they move something. If it keeps moving, they listen for `motionchange` and stop.
+- Without JavaScript there's no `data-motion`, so everything is still and the switch is hidden.
+- `tokens.css` has four rhythms: `--motion-quick`, `--motion-fade`, `--motion-smooth` and `--motion-bouncy`. A fade is fine in a still room. The other three need `[data-motion='on']`.
+- "Reduced motion" below means a still room, whether the device or the switch asked for it.
 
 | What | With motion | With reduced motion |
 | --- | --- | --- |
@@ -78,7 +82,7 @@ The designs aren't finished on accessibility. Each gap has the step that closes 
 
 | Gap | Where | Fix | Step |
 | --- | --- | --- | --- |
-| Some things move forever, and only the system setting stops them | Candles, steam, the book's page, the worm, the raven's blink | A "Keep the room still" switch, if Kitto says yes | 5 |
+| Some things move forever, and only the system setting stops them | Candles, steam, the book's page, the worm, the raven's blink | A "Keep the room still" switch in the menu bar | 5 |
 | Some buttons do nothing with reduced motion on | Confetti, and watering a project's plant | Show a still result | 6, 11 |
 | No link to skip past the menu | Project page, writing list, contact, wrong address | Add it to the shared layout | 4 |
 | Lamp names are too faint: 4.2 to 1 | Homepage, "And you?" | Lighten the names | 17 |
@@ -123,7 +127,7 @@ Steps 4 to 20 happen on the `lamplight` branch. Step 3 gets its own branch from 
 - **Check:** a test page shows the menu and a skip link, and the old pages look the same as before. A shared link shows a title, a description and a picture.
 
 **5. Build the still room switch**
-- **Goal:** a visitor can stop all movement, whatever their device is set to. Needs Kitto's yes first. `motion.ts` is needed either way.
+- **Goal:** a visitor can stop all movement, whatever their device is set to. Kitto said yes.
 - **Files:** `src/lib/motion.ts`, `src/components/StillSwitch.astro`
 - **Check:** turn it on, change pages and reload. It stays on, and it follows the system setting until someone touches it.
 

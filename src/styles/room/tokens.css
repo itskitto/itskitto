@@ -20,6 +20,30 @@
 
   /* Space between the page and the edge of the screen */
   --gutter: clamp(1.25rem, 5vw, 5.5rem);
+
+  /* Movement: how long and in what rhythm, in one value, as in `transition: translate var(--motion-smooth)`.
+     Use quick, smooth and bouncy under [data-motion='on'] only. A fade is fine in a still room.
+     The long lists are springs. A browser that can't read them skips the movement. */
+  --motion-quick: 120ms ease-out;
+  --motion-fade: 260ms ease;
+
+  /* Settles with a small overshoot (stiffness 210, damping 20) */
+  --motion-smooth: 599ms linear(
+    0, 0.018, 0.065, 0.132, 0.213, 0.301, 0.392, 0.482, 0.568, 0.649, 0.722,
+    0.787, 0.844, 0.892, 0.933, 0.966, 0.993, 1.013, 1.028, 1.039, 1.045, 1.049,
+    1.05, 1.049, 1.047, 1.043, 1.039, 1.035, 1.03, 1.026, 1.022, 1.018, 1.014,
+    1.011, 1.008, 1.005, 1.003, 1.002, 1, 0.999, 0.999, 0.998, 0.998, 0.998,
+    1
+  );
+
+  /* Swings past and comes back (stiffness 300, damping 12) */
+  --motion-bouncy: 999ms linear(
+    0, 0.07, 0.247, 0.483, 0.731, 0.956, 1.134, 1.251, 1.307, 1.308, 1.268,
+    1.202, 1.124, 1.049, 0.985, 0.938, 0.911, 0.902, 0.908, 0.925, 0.948, 0.973,
+    0.995, 1.013, 1.024, 1.03, 1.03, 1.027, 1.02, 1.013, 1.005, 0.999, 0.994,
+    0.991, 0.99, 0.991, 0.993, 0.995, 0.997, 0.999, 1.001, 1.002, 1.003, 1.003,
+    1
+  );
 }
 
 /* The four walls. Each sets the colors that read well on it.

@@ -1,16 +1,18 @@
 # State
 
-Updated January 1, 2027.
+Updated January 2, 2027.
 
 **Current task:** none.
-**Next step:** Kitto looks at step 4 on a phone. Then step 5 in `SPEC.md`, which needs Kitto's yes to the "Keep the room still" switch.
+**Next step:** Kitto tries steps 4 and 5 on a phone. Then step 6 in `SPEC.md`, the beaded thread, confetti and shared footer, with a spacing scale. It needs Kitto's go-ahead.
 
 ## Finished
 
 - Step 1: state files and the session hook.
 - Step 2: each branch has its own address, `https://<branch>-itskitto.itskitto.workers.dev`. Anyone with the address can open it. A branch needs a push after January 1, 2027 to get one.
 - Step 3: skipped. Kitto closed pull request 3, so today's contact page stays as it is until step 14 replaces it. The working fix is on the `fix-contact` branch.
-- Step 4: the base. `RoomLayout.astro` holds the walls, type, menu and skip link, and each page picks a wall. Test pages are at `/test/green`, `/test/sand`, `/test/plum` and `/test/ink`. Not checked yet: a real iPhone, VoiceOver, and a device with reduced motion on.
+- Step 4: the base. `RoomLayout.astro` holds the walls, type, menu and skip link, and each page picks a wall. Test pages are at `/test/green`, `/test/sand`, `/test/plum` and `/test/ink`.
+- Step 5: the "Keep the room still" switch, in the menu bar of every new page, and the motion tokens. The test pages have a candle and page fades to try it on.
+- Not checked yet for steps 4 and 5: a real iPhone, VoiceOver, high contrast mode, and a device with reduced motion really on. Reduced motion was only checked with a pretend setting.
 
 ## Decisions
 
@@ -25,13 +27,13 @@ Kitto's.
 7. **Page titles say Kitto Khrangtong.**
 8. **Greenline leaves the site.** Kitto removes it.
 9. **The bookshelf holds plain books for now.** Later, visitors can open them and see what Kitto has read.
-10. **Site code starts only when Kitto says so,** and the README stays as it is.
+10. **Visitors get a "Keep the room still" switch.**
+11. **Site code starts only when Kitto says so,** and the README stays as it is.
 
 ## Still to decide
 
 | Question | Needed by |
 | --- | --- |
-| Should visitors get a "Keep the room still" switch? | Step 5 |
 | When does Greenline leave? | Step 11 |
 | Is the projects list design right? | Step 13 |
 | What hangs on the homepage wall once Greenline is gone? | Step 16 |
@@ -41,12 +43,14 @@ Kitto's.
 
 - Keep Resend and Turnstile for the contact form.
 - Build on the `lamplight` branch and merge once, at the end.
+- The switch sits in the menu bar. On a phone it takes a line of its own.
 
-## Notes from step 4
+## Notes from steps 4 and 5
 
 - The old pages still use `BaseLayout.astro` and `global.css`. Nothing in `styles/room/` reaches them.
 - Link underlines on the dark walls use a lighter rust, `#e87028`. The palette's rust is too dim there, at 2.5 to 1 on green.
-- Astro only turns off its page fades for reduced motion when a page uses a `transition:` attribute. `base.css` does it for every new page.
+- `base.css` turns off page fades in a still room, because Astro only does it for the device setting, and only on pages with a `transition:` attribute.
+- The old pages don't know about the switch. Going to one still fades.
 - `astro.config.ts` now sets the site's address, so shared links can show `public/share.jpg`.
 - Delete `src/pages/test/` before going live, in step 19.
 

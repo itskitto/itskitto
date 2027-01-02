@@ -17,7 +17,7 @@ This repo is public. Keep anything private out of files, commits, issues and pul
 - Build only what was asked, in simple, explicit code Kitto can troubleshoot. Ask before scaffolding or adding a package.
 - Astro components by default. React only where a piece needs state, like the tearing lamps.
 - Modern plain CSS: cascade layers, custom properties, logical properties, fluid sizes. No Tailwind or component libraries.
-- Build the still version first. Put movement inside `@media (prefers-reduced-motion: no-preference)`, and hover styles inside `(hover: hover)`.
+- Build the still version first. Put movement under `[data-motion='on']`, never in a `prefers-reduced-motion` query, and hover styles inside `(hover: hover)`. The Motion section of `SPEC.md` says why.
 - Page copy is in Kitto's voice: first person, warm and plain, with no em dashes. Don't add claims, clients or numbers.
 
 ## Safety
