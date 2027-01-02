@@ -1,13 +1,11 @@
 ---
 // Beads on a thread. It rings like a string when you touch it, and hangs straight in a still room.
 // The server draws it hanging still. The script only adds the ringing.
-
-type Shape = 'round' | 'disc' | 'barrel'
-type Color = 'rust' | 'green' | 'wood' | 'plum' | 'sand'
+import Bead, { type Kind } from './Bead.astro'
 
 interface Props {
   /** In order, like ['disc sand', 'round rust']. */
-  beads: `${Shape} ${Color}`[]
+  beads: Kind[]
   /** Where the first bead hangs, in percent of the thread's width. */
   at?: number
 }
@@ -18,7 +16,7 @@ const { beads, at = 60 } = Astro.props
 <beaded-thread aria-hidden="true">
   <svg viewBox="0 0 100 44" preserveAspectRatio="none"><path d="M0 22Q50 22 100 22"></path></svg>
   <span class="beads" style={`inset-inline-start: ${at}%`}>
-    {beads.map((bead) => <span class:list={['bead', bead]} />)}
+    {beads.map((kind) => <Bead kind={kind} />)}
   </span>
 </beaded-thread>
 
@@ -170,30 +168,4 @@ const { beads, at = 60 } = Astro.props
     align-items: center;
     gap: 1px;
   }
-
-  .bead {
-    flex: none;
-    position: relative;
-    forced-color-adjust: none;
-  }
-
-  /* The shine */
-  .bead::before {
-    content: '';
-    position: absolute;
-    inset: 2.5px 20% auto;
-    block-size: 20%;
-    border-radius: 2px;
-    background: #fff3;
-  }
-
-  .round { inline-size: 20px; block-size: 20px; border-radius: 10px; }
-  .disc { inline-size: 6px; block-size: 17px; border-radius: 3px; }
-  .barrel { inline-size: 30px; block-size: 14px; border-radius: 7px; }
-
-  .rust { background: var(--rust); }
-  .green { background: var(--green); }
-  .wood { background: #a8763c; }
-  .plum { background: var(--plum); }
-  .sand { background: var(--sand); }
 </style>
