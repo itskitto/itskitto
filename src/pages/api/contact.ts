@@ -5,7 +5,7 @@ import { Resend } from 'resend'
 export const prerender = false
 
 const SITEVERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify'
-const TO_ADDRESS = 'hello@itskitto.dev'
+const TO_ADDRESS = 'kitto@itskitto.dev'
 const FROM_ADDRESS = 'hello@itskitto.dev'
 const DEFAULT_TEMPLATE_ID = 'itskitto-contact-message'
 

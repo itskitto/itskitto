@@ -10,55 +10,67 @@ const turnstileSiteKey =
     ? import.meta.env.PUBLIC_TURNSTILE_SITE_KEY.trim()
     : ''
 
+const CONTACT_EMAIL = 'kitto@itskitto.dev'
+
 const contactMethods = [
-  { label: 'Email', value: 'hello@itskitto.dev', href: 'mailto:hello@itskitto.dev' },
+  { label: 'Email', value: CONTACT_EMAIL, href: `mailto:${CONTACT_EMAIL}` },
   { label: 'GitHub', value: 'github.com/itskitto', href: 'https://github.com/itskitto' },
   { label: 'LinkedIn', value: 'nicholaskhrangtong', href: 'https://linkedin.com/in/nicholaskhrangtong' },
-  { label: 'Twitter / X', value: '@itskitto', href: 'https://x.com/itskitto' },
+  { label: 'Twitter / X', value: '@itskitto_dev', href: 'https://x.com/itskitto_dev' },
 ]
 ---
 
-<script
-  is:inline
-  src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileLoad"
-  async
-  defer
-></script>
-
 <script is:inline define:vars={{ turnstileSiteKey }}>
+  // The message that says how to email instead. Shown only while the spam check isn't working.
+  function setEmailFallback(visible) {
+    var fallback = document.querySelector('[data-email-fallback]')
+    if (fallback) fallback.hidden = !visible
+  }
+
   function renderTurnstile() {
     var container = document.getElementById('cf-turnstile-container')
     if (!container || !window.turnstile || !turnstileSiteKey) return
     if (container.hasChildNodes()) return
+    setEmailFallback(false)
     window.turnstile.render(container, {
       sitekey: turnstileSiteKey,
       theme: 'auto',
-      callback: function () {
-        var el = document.querySelector('.form-footer')
-        if (el) el.removeAttribute('hidden')
-      },
-      'expired-callback': function () {
-        var el = document.querySelector('.form-footer')
-        if (el) el.setAttribute('hidden', '')
-      },
-      'error-callback': function () {
-        var el = document.querySelector('.form-footer')
-        if (el) el.setAttribute('hidden', '')
-      },
+      callback: function () { setEmailFallback(false) },
+      'error-callback': function () { setEmailFallback(true) },
+      'unsupported-callback': function () { setEmailFallback(true) },
     })
   }
 
   // First load: called by the CDN script once it's ready
   window.onTurnstileLoad = renderTurnstile
 
-  // Re-render on View Transition navigations (turnstile already loaded)
+  // First load: called when the CDN script can't be fetched
+  window.onTurnstileFail = function () {
+    window._turnstileFailed = true
+    setEmailFallback(true)
+  }
+
   if (!window._turnstileListenerAdded) {
     window._turnstileListenerAdded = true
     document.addEventListener('astro:page-load', function () {
-      if (window.turnstile) renderTurnstile()
+      // Re-render on View Transition navigations (turnstile already loaded)
+      if (window.turnstile) return renderTurnstile()
+      if (window._turnstileFailed) return setEmailFallback(true)
+      // Some blockers leave the request hanging, so stop waiting after 8 seconds
+      setTimeout(function () {
+        if (!window.turnstile) setEmailFallback(true)
+      }, 8000)
     })
   }
 </script>
+
+<script
+  is:inline
+  src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileLoad"
+  onerror="window.onTurnstileFail()"
+  async
+  defer
+></script>
 
 <BaseLayout
   title="Get in touch — Nicholas Khrangtong"
@@ -144,15 +156,22 @@ const contactMethods = [
             <textarea class="form-textarea" id="message" name="message" rows="6" placeholder="Tell me about your project or what you're working on..."></textarea>
           </div>
 
-          {turnstileSiteKey ? (
-            <div id="cf-turnstile-container"></div>
-          ) : (
-            <p class="form-field-error">
-              Human verification is temporarily unavailable. Please email hello@itskitto.dev instead.
-            </p>
-          )}
+          {turnstileSiteKey && <div id="cf-turnstile-container"></div>}
 
-          <div class="form-footer" hidden>
+          <div class="form-status" role="status">
+            <p class="form-fallback" data-email-fallback hidden={!!turnstileSiteKey}>
+              The spam check isn't working right now, so this form can't send. Please email me at
+              <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> instead.
+            </p>
+            <noscript>
+              <p class="form-fallback">
+                This form needs JavaScript to send. Please email me at
+                <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> instead.
+              </p>
+            </noscript>
+          </div>
+
+          <div class="form-footer">
             <button class="btn btn--primary form-submit" type="submit">
               Send message
               <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
@@ -390,13 +409,22 @@ const contactMethods = [
 
   .form-footer {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: var(--s1);
     padding-block-start: 0.5rem;
   }
 
-  .form-footer[hidden] {
-    display: none;
+  /* Always on the page so screen readers hear changes; takes no space while it's empty */
+  .form-status {
+    margin-block-start: calc(-1 * var(--s1));
+  }
+
+  .form-fallback {
+    margin-block-start: var(--s1);
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: var(--color-text);
   }
 
   /* form-submit inherits from global .btn .btn--primary — just extend here */
@@ -440,6 +468,10 @@ const contactMethods = [
     color: var(--color-error);
     letter-spacing: 0.04em;
     margin-block-start: 0.2rem;
+  }
+
+  :global(.form-general-error) {
+    flex-basis: 100%;
   }
 
   .form-success__status {
@@ -531,6 +563,7 @@ const contactMethods = [
       existing?.remove()
       const el = document.createElement('p')
       el.className = 'form-field-error form-general-error'
+      el.setAttribute('role', 'alert')
       el.textContent = message
       submitBtn?.insertAdjacentElement('afterend', el)
     }
@@ -564,7 +597,12 @@ const contactMethods = [
 
       const token = form!.querySelector<HTMLInputElement>('[name="cf-turnstile-response"]')?.value
       if (!token) {
-        showError('Please complete the human verification above.')
+        const fallback = form!.querySelector<HTMLElement>('[data-email-fallback]')
+        showError(
+          fallback && !fallback.hidden
+            ? 'Not sent. Please use the email address above.'
+            : 'Please complete the human verification above.'
+        )
         return
       }
 
