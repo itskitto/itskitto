@@ -8,7 +8,7 @@ This repo is public. Keep anything private out of files, commits, issues and pul
 
 - Start a step only when Kitto says to. Do one step, then stop.
 - Before each step, say its goal, why it's next and which files it touches.
-- Commit once per step, after the seven checks in `SPEC.md` pass. Say which ones you couldn't run.
+- Commit once per step, after the eight checks in `SPEC.md` pass. Say which ones you couldn't run.
 - Update `STATE.md` in the same commit: finished steps, decisions, next step. Keep it under 8,000 characters, because the hook's output gets cut when it's long.
 - Record only decisions Kitto has made. Change `SPEC.md` only when Kitto changes the plan.
 
@@ -18,6 +18,7 @@ This repo is public. Keep anything private out of files, commits, issues and pul
 - Astro components by default. React only where a piece needs state, like the tearing lamps.
 - Modern plain CSS: cascade layers, custom properties, logical properties, fluid sizes. No Tailwind or component libraries.
 - Build the still version first. Put movement under `[data-motion='on']`, never in a `prefers-reduced-motion` query, and hover styles inside `(hover: hover)`. The Motion section of `SPEC.md` says why.
+- Let the words set the size. Titles and descriptions come from the posts and projects and can be any length, so no fixed heights, and no space that depends on anything a visitor can't see.
 - Page copy is in Kitto's voice: first person, warm and plain, with no em dashes. Don't add claims, clients or numbers.
 
 ## Safety

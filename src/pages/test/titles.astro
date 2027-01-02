@@ -1,0 +1,16 @@
+---
+import PostThread from '../../components/PostThread.astro'
+import RoomLayout from '../../layouts/RoomLayout.astro'
+const long = 'Everything I got wrong about state, effects, caching and the rest of it while I was rebuilding one small settings page for the third time in a single year, and what finally made it click'
+const word = 'Donaudampfschifffahrtselektrizitätenhauptbetriebswerkbauunterbeamtengesellschaft'
+const d = 'A short note.'
+const D = 'CSS gets treated like a necessary evil by a lot of developers. I think it’s one of the most interesting and expressive languages in the stack, and a few people taught me how to actually see it that way.'
+const rows: [string, string, number][] = [['Refs', d, 3], [long, D, 5], [word, d, 6], ['Keys', d, 15], ['A plain title', D, 4], [long, d, 1], ['Hooks', D + ' ' + D, 2], ['No minutes', d, 0]]
+const posts = rows.map(([title, description, readTime], i) => ({ id: `made-up-${i}`, data: { title, description, readTime, pubDate: new Date(Date.UTC(2027 - i * 2, 8, 1)) } })) as any
+---
+<RoomLayout title="Made-up titles" description="Check page" wall="sand" hidden>
+  <div style="max-inline-size:calc(66rem + 2*var(--gutter));margin-inline:auto;padding:var(--space-xl) var(--gutter)">
+    <h1>Made-up titles</h1>
+    <PostThread posts={posts} next={{ title: long, note: d }} />
+  </div>
+</RoomLayout>

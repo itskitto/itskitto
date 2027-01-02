@@ -32,6 +32,7 @@ Kitto's.
 10. **Visitors get a "Keep the room still" switch.**
 11. **Site code starts only when Kitto says so,** and the README stays as it is.
 12. **Steps go straight to the `lamplight` branch,** with no pull request for each. Kitto merges once, at the end.
+13. **The design is fluid with titles of any length.** Posts on the writing list sit the same distance apart.
 
 ## Still to decide
 
