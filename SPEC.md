@@ -41,6 +41,7 @@ The comparison bars at the bottom of some designs are only for looking at versio
 5. With JavaScript off, every word and link is still there.
 6. Nothing runs off the side from 320 to 1920 pixels wide, or with text at 200%.
 7. `pnpm build` finishes without errors.
+8. Titles and descriptions can be any length. Try a one-word title, one that runs over several lines, and one long unbroken word, on a phone and a wide screen. Nothing overlaps, runs off the side or leaves an odd gap.
 
 ## Motion
 

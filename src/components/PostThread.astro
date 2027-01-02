@@ -34,9 +34,6 @@ function beadsFor(minutes: number, age: number): Kind[] {
   })
 }
 
-const monthsBetween = (older: Date, newer: Date) =>
-  (newer.getUTCFullYear() - older.getUTCFullYear()) * 12 + newer.getUTCMonth() - older.getUTCMonth()
-
 const items = posts.map((post, i) => {
   const { title, description, pubDate, readTime = 0 } = post.data
   return {
@@ -47,8 +44,6 @@ const items = posts.map((post, i) => {
     month: pubDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }),
     minutes: readTime ? `${readTime} ${readTime === 1 ? 'minute' : 'minutes'}` : undefined,
     beads: beadsFor(readTime, posts.length - 1 - i),
-    // The longer the break between two posts, the longer the thread between them, up to two years.
-    gap: i === 0 ? 0 : Math.min(24, monthsBetween(pubDate, posts[i - 1].data.pubDate)),
   }
 })
 ---
@@ -69,8 +64,8 @@ const items = posts.map((post, i) => {
         <p>{next.note}</p>
       </div>
     </li>
-    {items.map(({ title, description, href, date, month, minutes, beads, gap }) => (
-      <li style={`--gap: ${gap}`}>
+    {items.map(({ title, description, href, date, month, minutes, beads }) => (
+      <li>
         <p class="when">
           <time datetime={date}>{month}</time>{minutes && <><span class="comma">, </span><span class="minutes">{minutes}</span></>}
         </p>
@@ -222,7 +217,8 @@ const items = posts.map((post, i) => {
   post-thread {
     --column: min(3.2rem, 15vw); /* where the thread hangs */
     --thread-x: calc(var(--column) / 2);
-    --needle-y: 2.6rem;
+    --row-space: clamp(1.2rem, 2.6vw, 2rem); /* above and below each post, the same for all */
+    --needle-y: calc(var(--row-space) + 1.4rem);
     --tassel: 50px;
     display: block;
     position: relative;
@@ -282,31 +278,34 @@ const items = posts.map((post, i) => {
     list-style: none;
   }
 
-  /* On a phone: the thread, then the words. */
+  /* On a phone: the thread, then the words. When the beads are taller than the words,
+     the empty rows above and below share what's left, so the date stays close to its title. */
   li {
     position: relative;
     display: grid;
-    grid-template-columns: var(--column) minmax(0, 1fr);
-    align-content: center;
+    grid-template: 1fr auto auto 1fr / var(--column) minmax(0, 1fr);
     column-gap: 0.5rem;
-    margin-block-start: calc(var(--gap, 0) * 0.26rem);
-    padding-block: clamp(1.2rem, 2.6vw, 2rem);
+    padding-block: var(--row-space);
   }
 
   .when,
   .post { grid-column: 2; }
 
-  .when { color: var(--text-quiet); }
+  .when {
+    grid-row: 2;
+    color: var(--text-quiet);
+  }
+
+  .post { grid-row: 3; }
 
   .beads {
     grid-column: 1;
-    grid-row: 1 / span 2;
+    grid-row: 1 / -1;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: 1px;
-    padding-block: 1.5rem;
   }
 
   h2 {
@@ -353,14 +352,17 @@ const items = posts.map((post, i) => {
       --date: 10.5rem;
       --column: clamp(3.5rem, 9vw, 8rem);
       --thread-x: calc(var(--date) + var(--column) / 2);
-      --needle-y: 3.6rem;
+      --needle-y: calc(var(--row-space) + var(--text-large) * 0.6); /* beside the first line of the title */
     }
 
     li {
-      grid-template-columns: var(--date) var(--column) minmax(0, 1fr);
+      grid-template: auto / var(--date) var(--column) minmax(0, 1fr);
       align-items: center;
       column-gap: 0;
     }
+
+    /* The needle stays beside the first line, however long this title gets. */
+    .next { align-items: baseline; }
 
     .when,
     .beads,
