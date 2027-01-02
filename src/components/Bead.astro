@@ -1,0 +1,59 @@
+---
+// One bead. Thread.astro strings them from left to right, PostThread.astro from top to bottom.
+
+export type Kind = `${'round' | 'disc' | 'barrel'} ${'rust' | 'green' | 'wood' | 'plum' | 'sand'}`
+
+interface Props {
+  /** Shape and color, like 'disc sand'. */
+  kind: Kind
+  /** For a thread that hangs down. */
+  upright?: boolean
+}
+
+const { kind, upright } = Astro.props
+---
+
+<span class:list={['bead', kind, { upright }]}></span>
+
+<style>
+  /* Pixels, because the scripts that move them count in pixels too. */
+  .round { --along: 20px; --across: 20px; --corner: 10px; }
+  .disc { --along: 6px; --across: 17px; --corner: 3px; }
+  .barrel { --along: 30px; --across: 14px; --corner: 7px; }
+
+  .bead {
+    flex: none;
+    position: relative;
+    inline-size: var(--along);
+    block-size: var(--across);
+    border-radius: var(--corner);
+    forced-color-adjust: none;
+  }
+
+  /* The shine */
+  .bead::before {
+    content: '';
+    position: absolute;
+    inset: 2.5px 20% auto;
+    block-size: 20%;
+    border-radius: 2px;
+    background: #fff3;
+  }
+
+  .upright {
+    inline-size: var(--across);
+    block-size: var(--along);
+  }
+
+  .upright::before {
+    inset: 16% auto auto 18%;
+    inline-size: 22%;
+    block-size: 60%;
+  }
+
+  .rust { background: var(--rust); }
+  .green { background: var(--green); }
+  .wood { background: #a8763c; }
+  .plum { background: var(--plum); }
+  .sand { background: var(--sand); }
+</style>
