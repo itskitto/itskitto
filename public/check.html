@@ -1,0 +1,35 @@
+<!doctype html><meta charset=utf-8><title>check</title><style>body{margin:8px;font:13px/1.35 monospace;background:#fff;color:#111}#v{display:flex;gap:8px;align-items:flex-start}iframe{border:1px solid #999;flex:none}pre{white-space:pre-wrap}#p iframe{position:absolute;left:-9000px}</style>
+<div id=v></div><div id=p></div><pre id=o>running</pre>
+<script>
+const q=new URLSearchParams(location.search),v=document.getElementById('v'),o=document.getElementById('o')
+const wait=ms=>new Promise(r=>setTimeout(r,ms));let t='';const log=(...a)=>{t+=a.map(x=>typeof x=='string'?x:JSON.stringify(x)).join(' ')+'\n';o.textContent=t}
+const mk=(set,w,h,box=v)=>new Promise(r=>{const f=document.createElement('iframe');f.width=w;f.height=h;set(f);f.onload=()=>{f.onload=null;setTimeout(()=>r(f),400)};box.append(f)})
+const st=f=>{const d=f.contentDocument,b=d.querySelector('.still-switch');return {at:d.location.pathname,motion:d.documentElement.dataset.motion,aria:b?.getAttribute('aria-checked'),shown:b?f.contentWindow.getComputedStyle(b).display:'none here',anims:d.getAnimations().length,knob:b&&f.contentWindow.getComputedStyle(b.querySelector('.track'),'::before').translate,saved:localStorage.getItem('room-motion')}}
+const go=async(f,sel)=>{const d=f.contentDocument;let vt=-1;const after=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{vt=d.getAnimations({subtree:true}).filter(a=>a.effect?.pseudoElement?.startsWith('::view')).length}));d.addEventListener('astro:after-swap',after,{once:true});const done=new Promise(r=>d.addEventListener('astro:page-load',r,{once:true}));d.querySelector(sel).click();await Promise.race([done,wait(4000)]);await wait(500);return vt}
+;(async()=>{
+if(q.get('show')){for(const x of (q.get('w')||'390,320').split(',')){const[w,fs]=x.split('@');const f=await mk(f=>f.src=q.get('show'),+w,820);if(fs)f.contentDocument.documentElement.style.fontSize=fs}log('shown');return}
+localStorage.removeItem('room-motion')
+const jobs=[];for(const p of ['green','sand'])for(const fs of ['','200%'])for(const w of [320,360,375,390,430,600,768,1024,1440,1920])jobs.push([p,fs,w])
+await Promise.all(jobs.map(async([p,fs,w])=>{const f=await mk(f=>f.src='/test/'+p+'/',w,800,document.getElementById('p'));const d=f.contentDocument;d.documentElement.style.fontSize=fs;await wait(300);const bad=[...d.querySelectorAll('body *')].filter(x=>!x.matches('script,style')&&(x.getBoundingClientRect().right>w+.5)).map(x=>x.className.baseVal??(x.className||x.tagName));if(d.documentElement.scrollWidth>w||bad.length)log('OVERFLOW',p,w,fs,bad);if(p=='green'){const m=d.querySelector('.menu').getBoundingClientRect(),b=d.querySelector('.still-switch').getBoundingClientRect();t+=`w${w} ${fs} bar ${m.height|0} switch ${b.width|0}x${b.height|0} at ${b.left|0},${b.top|0}\n`}f.remove()}))
+log('overflow done')
+let f=await mk(f=>f.src='/test/green/',500,420);log('1 fresh, device reduce='+matchMedia('(prefers-reduced-motion: reduce)').matches,st(f))
+log('2 page change while moving: fades',await go(f,'.test li a'),st(f))
+f.contentDocument.querySelector('.still-switch').click();await wait(900);log('3 pressed',st(f))
+log('4 page change while still: fades',await go(f,'.test li a'),st(f))
+log('5 to an old page',await go(f,'.menu a[href="/projects"]'),st(f));f.contentWindow.history.back();await wait(1500);log('6 back',st(f))
+const early=[];f.onload=null;const l=new Promise(r=>f.onload=r);f.contentWindow.location.reload();for(let i=0;i<60;i++){await wait(5);const d=f.contentDocument;if(d?.body?.children.length){early.push(d.readyState+':'+d.documentElement.dataset.motion);if(early.length>3)break}}await l;await wait(400);log('7 reload',early,st(f))
+f.contentDocument.querySelector('.still-switch').click();await wait(900);log('8 pressed again',st(f));f.remove()
+const html=await(await fetch('/test/green/')).text()
+const stub=(x)=>html.replace('<head>','<head><base href="'+location.origin+'/">'+x)
+const mm=r=>`<script>{const e=new EventTarget;const real=matchMedia.bind(window);window.mq=Object.assign(e,{matches:${r}});window.matchMedia=s=>s.includes('reduced-motion')?window.mq:real(s)}<\/script>`
+localStorage.removeItem('room-motion')
+f=await mk(f=>f.srcdoc=stub(mm(true)),500,420);log('9 device says reduce',st(f))
+const flip=m=>{f.contentWindow.mq.matches=m;f.contentWindow.mq.dispatchEvent(new f.contentWindow.Event('change'))}
+flip(false);await wait(100);log('10 device changes to moving',st(f));flip(true);await wait(100);log('11 and back',st(f))
+f.contentDocument.querySelector('.still-switch').click();await wait(100);log('12 visitor turns movement on anyway',st(f));flip(false);flip(true);await wait(100);log('13 device changes, choice stays',st(f));f.remove()
+localStorage.removeItem('room-motion')
+f=await mk(f=>f.srcdoc=stub(`<script>Object.defineProperty(window,'localStorage',{get(){throw new Error('blocked')}})<\/script>`),500,420);log('14 storage blocked',st(f));f.contentDocument.querySelector('.still-switch').click();await wait(100);log('15 pressed',st(f));f.remove()
+f=await mk(f=>{f.sandbox='allow-same-origin';f.src='/test/green/'},500,420);log('16 no scripts',st(f));f.remove()
+localStorage.removeItem('room-motion');log('ALL DONE')
+})().catch(e=>log('ERR '+e.stack))
+</script>
