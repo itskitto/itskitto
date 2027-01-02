@@ -4,7 +4,7 @@ Updated January 1, 2027.
 
 **Current task:** step 3, the contact page fix. It's in pull request 3, on the `fix-contact` branch, and waits for Kitto to merge it. Merging puts it live.
 **After merging:** Kitto sends a test message from the live contact page and checks that it reaches kitto@itskitto.dev.
-**Next step:** step 4 in `SPEC.md`, laying the base. It needs the name for page titles, and Kitto's go-ahead.
+**Next step:** step 4 in `SPEC.md`, laying the base. It needs Kitto's go-ahead.
 
 ## Finished
 
@@ -21,15 +21,15 @@ Kitto's.
 4. **The subpages share one footer.** The homepage keeps its own.
 5. **Kitto builds "systems",** and the title is "software engineer and business operations consultant".
 6. **The email is kitto@itskitto.dev and the X account is itskitto_dev.**
-7. **Greenline leaves the site.** Kitto removes it.
-8. **The bookshelf holds plain books for now.** Later, visitors can open them and see what Kitto has read.
-9. **Site code starts only when Kitto says so,** and the README stays as it is.
+7. **Page titles say Kitto Khrangtong.**
+8. **Greenline leaves the site.** Kitto removes it.
+9. **The bookshelf holds plain books for now.** Later, visitors can open them and see what Kitto has read.
+10. **Site code starts only when Kitto says so,** and the README stays as it is.
 
 ## Still to decide
 
 | Question | Needed by |
 | --- | --- |
-| The name in page titles | Step 4 |
 | Should visitors get a "Keep the room still" switch? | Step 5 |
 | When does Greenline leave? | Step 11 |
 | Is the projects list design right? | Step 13 |
