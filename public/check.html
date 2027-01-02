@@ -1,0 +1,33 @@
+<!doctype html><meta charset=utf-8><title>check 9</title><style>body{margin:8px;font:13px/1.35 monospace;background:#fff;color:#111}#v{display:flex;gap:8px;align-items:flex-start}iframe{border:1px solid #999;flex:none}pre{white-space:pre-wrap}#p iframe{position:absolute;left:-9000px}</style>
+<div id=v aria-hidden=true></div><div id=p aria-hidden=true></div><pre id=o>running</pre>
+<script>
+const q=new URLSearchParams(location.search),v=document.getElementById('v'),o=document.getElementById('o'),pp=document.getElementById('p')
+const wait=ms=>new Promise(r=>setTimeout(r,ms));let t='';const log=(...a)=>{t+=a.map(x=>typeof x=='string'?x:JSON.stringify(x)).join(' ')+'\n';o.textContent=t}
+const mk=(set,w,h,box=v)=>new Promise(r=>{const f=document.createElement('iframe');f.width=w;f.height=h;set(f);f.onload=()=>{f.onload=null;setTimeout(()=>r(f),500)};box.append(f)})
+const P=['/posts/react-18-tearing/','/posts/made-up/','/posts/a-year-after-astro/','/posts/refining-my-love-for-css/']
+;(async()=>{
+if(q.get('show')){localStorage.setItem('room-motion',q.get('motion')||'off');for(const x of (q.get('w')||'390,320').split(',')){const[w,fs]=x.split('@');const f=await mk(f=>f.src=q.get('show'),+w,+(q.get('h')||860)),d=f.contentDocument;if(fs)d.documentElement.style.fontSize=fs;if(q.get('bare')){const s=d.createElement('style');s.textContent='.menu *,.words *{color:transparent!important;text-decoration-color:transparent!important;background:none!important;border-color:transparent!important}.floor{visibility:hidden}';d.head.append(s)}await wait(300);const y=q.get('at');if(y=='end')f.contentWindow.scrollTo({top:1e6,behavior:'instant'});else if(y)d.querySelectorAll(y)[+q.get('n')||0].scrollIntoView({block:q.get('block')||'center',behavior:'instant'})}o.textContent='';document.title='shown';return}
+localStorage.setItem('room-motion','off')
+for(const p of P)for(const fs of ['','200%'])await Promise.all([320,360,375,390,430,600,768,1024,1440,1920].map(async w=>{const f=await mk(f=>f.src=p,w,800,pp);const d=f.contentDocument;d.documentElement.style.fontSize=fs;await wait(300)
+const bad=[...d.querySelectorAll('body *')].filter(x=>!x.closest('svg,.floor,.light,pre')&&!x.matches('script,style,.skip-link')&&(x.getBoundingClientRect().right>w+.5||x.getBoundingClientRect().left<-.5)).map(x=>x.className||x.tagName)
+const r=s=>d.querySelector(s).getBoundingClientRect(),W=r('.words'),L=r('.lamp'),C=r('.chair'),h1=r('h1'),wh=r('.when')
+const clash=(L.bottom>h1.top+4?'LAMP OVER TITLE ':'')+(wh.bottom>C.top+4?'CHAIR OVER DATE ':'')+(r('.menu').bottom>r('.room').top+1?'MENU ':'')
+if(d.documentElement.scrollWidth>w||bad.length||clash)log('PROBLEM',p,w,fs,d.documentElement.scrollWidth,bad,clash)
+if(p==P[0])log(w,fs,'title',Math.round(h1.width)+'x'+Math.round(h1.height),'room',Math.round(r('.room').height),'chair',Math.round(C.width),'post',Math.round(r('.post > p').width))
+f.remove()}))
+log('overflow done')
+for(const p of P){const f=await mk(f=>f.src=p,800,800,pp),d=f.contentDocument
+log('\n'+p,d.title,'| current',d.querySelector('[aria-current]')?.textContent+' '+d.querySelector('[aria-current]')?.getAttribute('aria-current'))
+log('when',d.querySelector('.when').textContent.trim(),'| headings',[...d.querySelectorAll('h1,h2,h3,h4')].map(h=>h.tagName+' '+h.textContent.trim().slice(0,46)+(h.id?' #'+h.id.slice(0,30):'')))
+log('next',[...d.querySelectorAll('.link')].map(l=>l.textContent.trim().replace(/\s+/g,' ')+' -> '+l.querySelector('a').getAttribute('href')),'| mail',d.querySelector('footer .link a').href)
+log('images without alt',d.querySelectorAll('img:not([alt])').length,'svgs read out',[...d.querySelectorAll('svg')].filter(s=>!s.closest('[aria-hidden=true]')).length,'words',d.querySelector('.post').textContent.split(/\s+/).length)
+f.remove()}
+const f=await mk(f=>f.src=P[1],800,800,pp),d=f.contentDocument;log('\ncode',d.querySelector('.expressive-code').outerHTML.slice(0,2600));log('copy css',getComputedStyle(d.querySelector('.copy')).cssText?.slice(0,10)||'',d.querySelector('.copy button')?.getBoundingClientRect())
+log('token contrasts',[...new Set([...d.querySelectorAll('.ec-line span')].map(s=>getComputedStyle(s).color))])
+const g=await mk(f=>{f.sandbox='allow-same-origin';f.src=P[0]},500,800,pp),e=g.contentDocument;log('\nno scripts: words',e.querySelector('.post').textContent.split(/\s+/).length,'links',e.querySelectorAll('.post a').length,'motion',String(e.documentElement.dataset.motion),'copy',getComputedStyle(e.querySelector('.copy')).display,'switch',getComputedStyle(e.querySelector('.still-switch')).display)
+const go=async(fr,el)=>{const done=new Promise(r=>fr.contentDocument.addEventListener('astro:page-load',r,{once:true}));el.click();await Promise.race([done,wait(4000)]);await wait(500)}
+const k=await mk(f=>f.src='/posts/',700,760,pp);await go(k,k.contentDocument.querySelector('a[href="/posts/react-18-tearing"]'));log('list to post',k.contentDocument.location.pathname,k.contentDocument.querySelector('h1').textContent.trim());await go(k,k.contentDocument.querySelector('.link a'));log('read next',k.contentDocument.location.pathname,k.contentDocument.querySelector('h1').textContent.trim().slice(0,40));k.contentWindow.history.back();await wait(1500);log('back',k.contentDocument.location.pathname,'copy still there',k.contentDocument.querySelectorAll('.copy button').length)
+for(const u of ['/','/posts/category/react','/projects/','/contact/']){const r=await fetch(u);log(u,r.status)}
+log('ALL DONE')
+})().catch(e=>log('ERROR',e.stack,'ALL DONE'))
+</script>
