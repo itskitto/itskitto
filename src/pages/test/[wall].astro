@@ -1,0 +1,60 @@
+---
+// A test page for the base, one for each wall. Delete this folder before the new site goes live.
+import RoomLayout from '../../layouts/RoomLayout.astro'
+
+export function getStaticPaths() {
+  const rooms = [
+    { wall: 'green', name: 'Green', use: 'the homepage' },
+    { wall: 'sand', name: 'Sand', use: 'the writing list', section: '/posts' },
+    { wall: 'plum', name: 'Plum', use: 'the contact page', section: '/contact' },
+    { wall: 'ink', name: 'Ink', use: 'the wrong address page' },
+  ]
+  return rooms.map((room) => ({
+    params: { wall: room.wall },
+    props: { room, others: rooms.filter(({ wall }) => wall !== room.wall) },
+  }))
+}
+
+const { room, others } = Astro.props
+---
+
+<RoomLayout
+  title={`${room.name} test room`}
+  description="An empty room, for checking the colors, type and menu of the new site."
+  wall={room.wall}
+  section={room.section}
+  hidden
+>
+  <div class="test">
+    <h1>An empty room</h1>
+    <p>This is the {room.name.toLowerCase()} wall, for {room.use}. Nothing in here moves yet.</p>
+
+    <h2>The other walls</h2>
+    <ul>
+      {others.map(({ wall, name, use }) => (
+        <li><a href={`/test/${wall}`}>{name}</a>, for {use}</li>
+      ))}
+    </ul>
+
+    <h2>Words on this wall</h2>
+    <p>
+      Plain text, <strong>bold text</strong>, <em>slanted text</em> and
+      <a href="#content">a link back to the top</a>.
+    </p>
+    <p class="quiet">Quieter text, for dates and small notes.</p>
+  </div>
+</RoomLayout>
+
+<style>
+  .test {
+    display: grid;
+    gap: 1.2rem;
+    max-inline-size: 44rem;
+    padding: clamp(2rem, 8vw, 6rem) var(--gutter);
+  }
+
+  h2 { margin-block-start: 1.5rem; }
+  ul { padding-inline-start: 1.2em; }
+  li { padding-block: 0.4rem; }
+  .quiet { color: var(--text-quiet); }
+</style>

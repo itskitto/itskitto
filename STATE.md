@@ -3,13 +3,14 @@
 Updated January 1, 2027.
 
 **Current task:** none.
-**Next step:** step 4 in `SPEC.md`, laying the base. It needs Kitto's go-ahead.
+**Next step:** Kitto looks at step 4 on a phone. Then step 5 in `SPEC.md`, which needs Kitto's yes to the "Keep the room still" switch.
 
 ## Finished
 
 - Step 1: state files and the session hook.
 - Step 2: each branch has its own address, `https://<branch>-itskitto.itskitto.workers.dev`. Anyone with the address can open it. A branch needs a push after January 1, 2027 to get one.
 - Step 3: skipped. Kitto closed pull request 3, so today's contact page stays as it is until step 14 replaces it. The working fix is on the `fix-contact` branch.
+- Step 4: the base. `RoomLayout.astro` holds the walls, type, menu and skip link, and each page picks a wall. Test pages are at `/test/green`, `/test/sand`, `/test/plum` and `/test/ink`. Not checked yet: a real iPhone, VoiceOver, and a device with reduced motion on.
 
 ## Decisions
 
@@ -40,6 +41,14 @@ Kitto's.
 
 - Keep Resend and Turnstile for the contact form.
 - Build on the `lamplight` branch and merge once, at the end.
+
+## Notes from step 4
+
+- The old pages still use `BaseLayout.astro` and `global.css`. Nothing in `styles/room/` reaches them.
+- Link underlines on the dark walls use a lighter rust, `#e87028`. The palette's rust is too dim there, at 2.5 to 1 on green.
+- Astro only turns off its page fades for reduced motion when a page uses a `transition:` attribute. `base.css` does it for every new page.
+- `astro.config.ts` now sets the site's address, so shared links can show `public/share.jpg`.
+- Delete `src/pages/test/` before going live, in step 19.
 
 ## Known issues on the current site
 

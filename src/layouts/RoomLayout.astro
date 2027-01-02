@@ -1,0 +1,84 @@
+---
+// The empty room every new page sits in: wall, type, menu and skip link.
+import { ClientRouter } from 'astro:transitions'
+import elsie from '../assets/fonts/elsie.woff2?url'
+import alegreyaSans from '../assets/fonts/alegreya-sans.woff2?url'
+import '../styles/room/index.css'
+
+interface Props {
+  /** Shown before "Kitto Khrangtong" in the page title. Leave it out on the homepage. */
+  title?: string
+  description: string
+  wall: 'green' | 'sand' | 'plum' | 'ink'
+  /** The menu link this page belongs under. */
+  section?: '/posts' | '/projects' | '/contact'
+  /** Keeps the page out of search engines. */
+  hidden?: boolean
+}
+
+// The same colors as in tokens.css. Phones use them for the bar around the page.
+const WALL_COLORS = {
+  green: '#183a37',
+  sand: '#efd6ac',
+  plum: '#432534',
+  ink: '#04151f',
+}
+
+const MENU = [
+  { label: 'Writing', href: '/posts' },
+  { label: 'Projects', href: '/projects' },
+  { label: 'Say hello', href: '/contact' },
+]
+
+const { title, description, wall, section, hidden } = Astro.props
+const fullTitle = title ? `${title} | Kitto Khrangtong` : 'Kitto Khrangtong'
+const shareImage = new URL('/share.jpg', Astro.site)
+
+// "page" on the page the link opens, "true" on the pages under it, like a single post.
+const path = Astro.url.pathname.replace(/\/$/, '')
+const current = (href: string) =>
+  path === href ? 'page' : section === href ? 'true' : undefined
+---
+
+<!doctype html>
+<html lang="en" data-wall={wall}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {hidden && <meta name="robots" content="noindex" />}
+    <meta name="theme-color" content={WALL_COLORS[wall]} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href={elsie} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={alegreyaSans} as="font" type="font/woff2" crossorigin />
+
+    <!-- What a shared link shows -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={shareImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Kitto Khrangtong, software engineer and business operations consultant, beside a woven lamp and a potted palm." />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <ClientRouter />
+  </head>
+  <body>
+    <a class="skip-link" href="#content">Skip to the content</a>
+
+    <header class="menu">
+      <a class="menu__home" href="/">Kitto</a>
+      <nav class="menu__links" aria-label="Main">
+        {MENU.map(({ label, href }) => (
+          <a href={href} aria-current={current(href)}>{label}</a>
+        ))}
+      </nav>
+    </header>
+
+    <main id="content" tabindex="-1">
+      <slot />
+    </main>
+  </body>
+</html>

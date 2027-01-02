@@ -1,0 +1,44 @@
+:root {
+  /* Vintage Charm, from Coolors */
+  --ink: #04151f;
+  --green: #183a37;
+  --sand: #efd6ac;
+  --rust: #c44900;
+  --plum: #432534;
+
+  /* Rust, one step lighter. Plain rust is too dim for thin lines on green and plum. */
+  --rust-lit: #e87028;
+
+  --font-headline: 'Elsie', 'Elsie fallback', serif;
+  --font-text: 'Alegreya Sans', system-ui, sans-serif;
+
+  /* Sizes grow with the screen. Each maximum is at most 2.5 times its minimum,
+     so zooming in can still make the text twice as big. */
+  --text-body: clamp(1.15rem, 1.1rem + 0.25vw, 1.35rem);
+  --text-large: clamp(1.55rem, 1.2rem + 1.5vw, 2.7rem);
+  --text-huge: clamp(2rem, 1rem + 4vw, 5rem);
+
+  /* Space between the page and the edge of the screen */
+  --gutter: clamp(1.25rem, 5vw, 5.5rem);
+}
+
+/* The four walls. Each sets the colors that read well on it.
+   Goes on <html> through RoomLayout, or on any section with its own wall. */
+[data-wall] {
+  color-scheme: dark;
+  --text: var(--sand);
+  --text-quiet: #d9c59a;
+  --line: var(--rust-lit);
+}
+
+[data-wall='green'] { --wall: var(--green); }
+[data-wall='plum'] { --wall: var(--plum); }
+[data-wall='ink'] { --wall: var(--ink); }
+
+[data-wall='sand'] {
+  color-scheme: light;
+  --wall: var(--sand);
+  --text: var(--ink);
+  --text-quiet: #5b4534;
+  --line: var(--rust);
+}
