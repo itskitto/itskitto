@@ -113,7 +113,7 @@ Steps 4 to 20 happen on the `lamplight` branch. Step 3 gets its own branch from 
 - **Goal:** nobody loses a message while we build. Send stays hidden if the spam check fails to load.
 - **Files:** `src/pages/contact.astro`, `src/pages/api/contact.ts`
 - **Check:** with the spam check blocked, Send is still there and the page says how to email. Messages reach kitto@itskitto.dev, and the X link opens itskitto_dev.
-- **Ships by itself,** once Kitto merges it.
+- **Skipped** on January 1, 2027. Step 14 does this on the new page.
 
 ### Shared pieces
 
@@ -178,7 +178,8 @@ Steps 4 to 20 happen on the `lamplight` branch. Step 3 gets its own branch from 
 **14. Build the letter**
 - **Goal:** the contact page, with every state: empty, missing something, sending, sent and failed.
 - **Files:** `src/pages/contact.astro`, `src/components/Letter.astro`
-- **Check:** each error is read out with its field, and a failed send keeps what the visitor wrote.
+- **Carry over from step 3:** Send always shows, the page says how to email when the spam check fails or JavaScript is off, messages go to kitto@itskitto.dev, and the server still rejects anything without a passed check. Commit `5cfc685` on `fix-contact` has working code.
+- **Check:** each error is read out with its field, and a failed send keeps what the visitor wrote. With the spam check blocked, Send is still there. A test message reaches kitto@itskitto.dev.
 
 **15. Build the wrong address page**
 - **Goal:** a page for addresses that don't exist, with the raven.

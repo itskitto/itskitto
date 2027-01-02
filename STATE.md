@@ -2,14 +2,14 @@
 
 Updated January 1, 2027.
 
-**Current task:** step 3, the contact page fix. It's in pull request 3, on the `fix-contact` branch, and waits for Kitto to merge it. Merging puts it live.
-**After merging:** Kitto sends a test message from the live contact page and checks that it reaches kitto@itskitto.dev.
+**Current task:** none.
 **Next step:** step 4 in `SPEC.md`, laying the base. It needs Kitto's go-ahead.
 
 ## Finished
 
 - Step 1: state files and the session hook.
 - Step 2: each branch has its own address, `https://<branch>-itskitto.itskitto.workers.dev`. Anyone with the address can open it. A branch needs a push after January 1, 2027 to get one.
+- Step 3: skipped. Kitto closed pull request 3, so today's contact page stays as it is until step 14 replaces it. The working fix is on the `fix-contact` branch.
 
 ## Decisions
 
@@ -43,8 +43,8 @@ Kitto's.
 
 ## Known issues on the current site
 
-- The contact form's Send button stays hidden if the spam check fails or doesn't load. Fixed in pull request 3.
-- The contact page links to `x.com/itskitto`, and the form sends to the old email address. Fixed in pull request 3.
+- The contact form's Send button stays hidden if the spam check fails or doesn't load. Step 14.
+- The contact page links to `x.com/itskitto`, and the form sends to the old email address. Step 14.
 - `/card` and any wrong address open a plain "404: Not found" page. Step 15. What `/card` should show is Kitto's call.
 - After a failed send, the spam check isn't reset, so sending again can fail until it renews. Step 14.
 - The spam check shows an error on branch addresses, so the form can't send from them. It looks like it only accepts the real domain.
