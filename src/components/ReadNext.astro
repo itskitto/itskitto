@@ -1,0 +1,87 @@
+---
+// "Thank you for reading", and where to go next. It sits above the footer, on posts and projects.
+import Confetti from './Confetti.astro'
+import Thread from './Thread.astro'
+import type { Kind } from './Bead.astro'
+
+interface Props {
+  links: { title: string; href: string; note: string }[]
+}
+
+const { links } = Astro.props
+
+// The first thread hangs above the list, and the others under each link.
+const THREADS: { beads: Kind[]; at: number }[] = [
+  { beads: ['round wood', 'disc rust', 'disc sand', 'round rust'], at: 68 },
+  { beads: ['disc plum', 'round rust', 'disc plum'], at: 40 },
+  { beads: ['round plum', 'disc wood', 'disc wood', 'disc rust'], at: 78 },
+]
+---
+
+<section aria-labelledby="thanks">
+  <h2 id="thanks">Thank you for reading <Confetti /></h2>
+  {links.length > 0 && (
+    <>
+      <Thread {...THREADS[0]} />
+      <ul role="list">
+        {links.map(({ title, href, note }, i) => (
+          <li>
+            <div class="link">
+              <h3><a href={href}>{title}</a></h3>
+              <p>{note}</p>
+            </div>
+            <Thread {...THREADS[1 + (i % 2)]} />
+          </li>
+        ))}
+      </ul>
+    </>
+  )}
+</section>
+
+<style>
+  section {
+    max-inline-size: calc(66rem + 2 * var(--gutter));
+    margin-inline: auto;
+    padding: 0 var(--gutter) var(--space-xl);
+  }
+
+  h2 {
+    margin-block-end: var(--space-m);
+    font-size: var(--text-title);
+  }
+
+  ul {
+    padding: 0;
+    list-style: none;
+  }
+
+  .link {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-xs) 3rem;
+    padding-block: clamp(0.8rem, 1.8vw, 1.4rem);
+  }
+
+  /* Both can shrink, so a very long title wraps instead of running off the side. */
+  h3, p { min-inline-size: 0; }
+  h3 { font-size: var(--text-large); }
+  p { color: var(--text-quiet); }
+
+  a { text-decoration-color: transparent; }
+  a::after { content: ''; position: absolute; inset: 0; } /* The whole row opens the page. */
+
+  /* The ring goes around the whole row too. */
+  a:focus-visible { outline: none; }
+  .link:has(a:focus-visible) {
+    outline: 3px solid var(--text);
+    outline-offset: 5px;
+    border-radius: 0.3em;
+  }
+
+  @media (hover: hover) {
+    .link:hover a { text-decoration-color: var(--line); }
+  }
+</style>

@@ -1,0 +1,70 @@
+---
+// A potted fan palm. The code below draws each leaf, and the stems and the pot are drawn by hand.
+// Scale it with block-size. The top leaves reach above its box.
+
+const LEAFLETS = 17
+
+// Where each leaf opens, which way it points (0 is right, 90 is down), how long it is, and its stem.
+const LEAVES = [
+  { x: 253, y: 545, points: 192, long: 120, color: 'leaf', stem: 'M418 640Q373 581 253 545' },
+  { x: 588, y: 535, points: 346, long: 120, color: 'leaf-dark', stem: 'M418 640Q465 575 588 535' },
+  { x: 259, y: 422, points: 222, long: 129, color: 'leaf-light', stem: 'M418 640Q374 505 259 422' },
+  { x: 577, y: 403, points: 315, long: 132, color: 'leaf', stem: 'M418 640Q462 493 577 403' },
+  { x: 401, y: 295, points: 266, long: 134, color: 'leaf-dark', stem: 'M418 640Q413 426 401 295' },
+]
+
+/** A fan of leaflets, pointing right from 0,0. Each is two curves that meet at the tip, with a vein. */
+function fan(long: number) {
+  let shape = ''
+  let veins = ''
+  for (let i = 0; i < LEAFLETS; i++) {
+    const along = i / (LEAFLETS - 1) // 0 at one edge of the fan, 1 at the other
+    const angle = (along - 0.5) * 4.3 // in radians, so the fan opens about 246 degrees
+    const length = long * (0.64 + 0.36 * Math.sin(along * Math.PI))
+    // A point on the leaflet: this far along it, and this far to one side.
+    const point = (far: number, side: number) =>
+      `${Math.round(far * Math.cos(angle) - side * Math.sin(angle))} ${Math.round(far * Math.sin(angle) + side * Math.cos(angle))}`
+    shape += `M0 0Q${point(length * 0.55, 13)} ${point(length, 0)}Q${point(length * 0.55, -13)} 0 0z`
+    veins += `M${point(length * 0.12, 0)}L${point(length * 0.8, 0)}`
+  }
+  return { shape, veins }
+}
+---
+
+<svg viewBox="130 360 560 490" aria-hidden="true">
+  {LEAVES.map(({ x, y, points, long, color, stem }) => {
+    const { shape, veins } = fan(long)
+    return (
+      <g>
+        <path class="stem" d={stem} />
+        <g transform={`translate(${x} ${y}) rotate(${points})`}>
+          <path class={color} d={shape} />
+          <path class="vein" d={veins} />
+        </g>
+      </g>
+    )
+  })}
+  <path class="pot" d="M366 640h104l-10 110c-2 34-4 64-16 90h-52c-12-26-14-56-16-90z"></path>
+  <path class="pattern" d="M374 664h88M377 690l12-14 12 14 13-14 13 14 12-14 12 14 10-12M376 714h84"></path>
+</svg>
+
+<style>
+  svg { overflow: visible; }
+
+  .leaf-dark { fill: var(--leaf-dark); }
+  .leaf { fill: var(--leaf); }
+  .leaf-light { fill: var(--leaf-light); }
+  .pot { fill: var(--plum); }
+
+  .stem,
+  .vein,
+  .pattern {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .stem { stroke: var(--leaf-dark); stroke-width: 5; }
+  .vein { stroke: var(--sand); stroke-width: 1.5; opacity: 0.3; }
+  .pattern { stroke: var(--sand); stroke-width: 4; }
+</style>

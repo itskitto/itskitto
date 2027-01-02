@@ -1,0 +1,165 @@
+---
+// The lamplit room at the top of a post: a woven lamp, its light on the wall, and a chair to read in.
+// Whatever goes inside, like the title, sits under the lamp. The room grows with it.
+// It all stands still for now. The lamp's swing, the steam and the turning page come with step 9.
+import Monstera from './Monstera.astro'
+import Palm from './Palm.astro'
+---
+
+<div class="room">
+  <div class="light" aria-hidden="true"><div class="pattern"></div></div>
+
+  <svg class="lamp" viewBox="176 0 268 320" aria-hidden="true">
+    {/* The cord starts far above, so it reaches the top of the page behind the menu. */}
+    <path class="cord" d="M310-3000V160"></path>
+    <path class="lampshade" d="M310 150c-16 0-22 10-24 20-60 14-96 62-100 118 40 14 82 20 124 20s84-6 124-20c-4-56-40-104-100-118-2-10-8-20-24-20z"></path>
+    <path class="weave" d="M286 170c40 50 92 90 142 120M334 170c-40 50-92 90-142 120M262 180c30 46 74 92 120 122M358 180c-30 46-74 92-120 122M310 168c-30 46-70 84-116 110M310 168c30 46 70 84 116 110M238 196c16 40 46 82 84 110M382 196c-16 40-46 82-84 110M262 178c32 9 64 9 96 0M222 208c56 18 120 18 176 0M197 246c72 24 154 24 226 0"></path>
+    <path class="rim" d="M186 288c80 28 168 28 248 0"></path>
+    <circle class="bulb" cx="310" cy="300" r="15"></circle>
+  </svg>
+
+  <div class="words"><slot /></div>
+
+  <div class="floor" aria-hidden="true">
+    <div class="palm"><Palm /></div>
+    <div class="monstera"><Monstera /></div>
+
+    <svg class="chair" viewBox="0 0 560 350">
+      <g class="seat">
+        <path class="line" stroke="#8a5a33" stroke-width="11" d="m118 306-8 40M344 306l8 40"></path>
+        <path fill="#a8400a" d="M112 262V112C112 50 164 12 231 12s119 38 119 100v150z"></path>
+        <path class="line" stroke="#7f2f06" stroke-width="3.5" d="M168 46c-8 50-8 110-6 170M210 26c-4 60-4 130-2 190M252 26c4 60 4 130 2 190M294 46c8 50 8 110 6 170"></path>
+        <path fill="#c9540f" d="M104 228c0-14 12-22 26-22h202c14 0 26 8 26 22v40H104z"></path>
+        <path fill="#9c3c05" d="M104 262h254v46H104z"></path>
+      </g>
+      <g class="cushion" transform="rotate(-9 176 176)">
+        <path fill="#efd6ac" d="M132 138c28 8 60 8 88 0 8 26 8 52 0 78-28-8-60-8-88 0-8-26-8-52 0-78z"></path>
+        <path class="line" stroke="#432534" stroke-width="3.5" d="m136 160 10-9 10 9 10-9 10 9 10-9 10 9 10-9 10 9M136 200l10-9 10 9 10-9 10 9 10-9 10 9 10-9 10 9"></path>
+        <path class="line" stroke="#c44900" stroke-width="5" stroke-dasharray=".1 12" d="M146 180h60"></path>
+      </g>
+      <g class="arms">
+        <path fill="#b94a0a" d="M62 314V216c0-26 16-42 38-42s38 16 38 42v98zM324 314V216c0-26 16-42 38-42s38 16 38 42v98z"></path>
+        <path class="line" stroke="#7f2f06" stroke-width="3" d="M76 216c0-18 10-28 24-28M338 216c0-18 10-28 24-28"></path>
+      </g>
+      <g class="book">
+        <path fill="#432534" d="M262 214c-18-12-40-14-58-8v-6c18-6 40-4 58 8 18-12 40-14 58-8v6c-18-6-40-4-58 8z"></path>
+        <path fill="#f6e6c6" d="M262 208c-16-13-38-16-55-10v-5c17-6 39-3 55 10 16-13 38-16 55-10v5c-17-6-39-3-55 10z"></path>
+        <path fill="#fff3d8" d="M262 205c2-16 14-28 34-30-2 14-14 24-34 30z"></path>
+      </g>
+      <g class="table">
+        <path class="line" stroke="#8a5a33" stroke-width="9" d="M452 210h100M502 210v124M470 346c8-10 20-14 32-14s24 4 32 14"></path>
+        <path fill="#efd6ac" d="M478 166h40c0 24-7 40-15 40h-10c-8 0-15-16-15-40z"></path>
+        <path class="line" stroke="#183a37" stroke-width="2.6" d="M482 178h32M485 188h26"></path>
+        <path class="line" stroke="#efd6ac" stroke-width="4.5" d="M518 172c13-2 13 17-5 17"></path>
+        <path class="line" stroke="#efd6ac" stroke-width="2.4" opacity="0.6" d="M490 156c-5-8 5-12 0-20M506 156c-5-8 5-12 0-20"></path>
+      </g>
+    </svg>
+  </div>
+</div>
+
+<style>
+  .room {
+    --lamp: clamp(7.5rem, 22svh, 14.5rem); /* how far down the lamp hangs */
+    --above: 20rem; /* how far the light reaches up behind the menu */
+    position: relative;
+    display: grid;
+    grid-template: auto auto 1fr / minmax(0, 1fr);
+    /* Fills the first screen, below the menu. */
+    min-block-size: calc(100svh - 7rem);
+    overflow-x: clip;
+  }
+
+  /* The light ends where the room ends. It's dimmer behind the menu and the title, so they stay easy to read. */
+  .light {
+    position: absolute;
+    inset: calc(var(--above) * -1) 0 0;
+    overflow: clip;
+    mask: linear-gradient(
+      rgb(0 0 0 / 0.3) var(--above),
+      #000 calc(var(--above) + var(--lamp) * 0.55),
+      #000 calc(var(--above) + var(--lamp)),
+      rgb(0 0 0 / 0.34) calc(var(--above) + var(--lamp) + 4rem)
+    );
+  }
+
+  .pattern {
+    position: absolute;
+    inset-block-start: calc(var(--above) + var(--lamp) * 0.9);
+    inset-inline-start: 50%;
+    inline-size: max(120vmin, 62rem);
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    background: url('../assets/room/weave.webp') center / 100%;
+  }
+
+  .lamp {
+    position: relative;
+    justify-self: center;
+    block-size: var(--lamp);
+    overflow: visible;
+  }
+
+  /* On a small screen the lamp hangs from a pole under the menu. On a wide one, from above the page. */
+  @media (max-width: 63.99rem) {
+    .room { border-block-start: 0.4rem solid #8a5a33; }
+    .lamp { clip-path: inset(0 -10rem -5rem); }
+  }
+
+  .words {
+    position: relative;
+    z-index: 1; /* In front of the palm */
+    padding: clamp(1.25rem, 3svh, 2rem) var(--gutter);
+    text-align: center;
+  }
+
+  .floor {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    border-block-end: clamp(1.2rem, 3svh, 2rem) solid #2c1a22;
+  }
+
+  .chair {
+    position: relative;
+    inline-size: clamp(17.6rem, 46svh, 30.4rem);
+    min-inline-size: 0;
+    margin-inline-start: clamp(2rem, 6vw, 6rem);
+    margin-block-end: -4px;
+  }
+
+  .palm,
+  .monstera {
+    position: absolute;
+    inset-block-end: -2px;
+  }
+
+  .palm { inset-inline-end: calc(50% + clamp(6.2rem, 23.5vw, 26rem)); }
+  .monstera { inset-inline-start: calc(50% + clamp(7.5rem, 22vw, 22rem)); }
+
+  .palm :global(svg) { block-size: 11.5rem; max-inline-size: none; }
+  .monstera :global(svg) { block-size: clamp(9rem, 27svh, 18rem); max-inline-size: none; }
+
+  @media (min-width: 48rem) {
+    .palm :global(svg) { block-size: clamp(13rem, 30svh, 30rem); }
+  }
+
+  @media (min-width: 84rem) {
+    .palm :global(svg) { block-size: clamp(13rem, 42svh, 30rem); }
+  }
+
+  .cord,
+  .weave,
+  .rim,
+  .line {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .cord { stroke: #b99e73; stroke-width: 3; }
+  .lampshade { fill: #c99a5c; }
+  .weave { stroke: #7f5630; stroke-width: 3.4; opacity: 0.75; }
+  .rim { stroke: #7f5630; stroke-width: 8; }
+  .bulb { fill: #ffe9bd; }
+</style>

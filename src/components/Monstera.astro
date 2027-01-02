@@ -1,0 +1,55 @@
+---
+// A potted monstera. It's one leaf, drawn once and turned five ways.
+// Scale it with block-size. The top leaf reaches above its box.
+
+// Pointing right from 0,0, and 100 long
+const LEAF =
+  'M0 0C-21-10-25-49 10-53L25-53 20-18 31-54Q41-60 46-52L41-18 52-50Q61-52 67-41L61-14 72-37Q82-36 88-23L82-8 93-17Q101-15 108 0Q101 15 93 17L82 8 88 23Q82 36 72 37L61 14 67 41Q62 52 52 50L41 18 46 52Q41 60 31 54L20 18 25 53Q25 59 10 53C-25 49-21 10 0 0z'
+const VEINS =
+  'M0 0H100M9 0 21-37M9 0 21 38M30 0 42-39M30 0 42 39M51 0 63-32M51 0 63 32M72 0 83-20M72 0 83 20'
+
+const LEAVES = [
+  { turn: 'translate(107 685) rotate(148)', color: 'leaf-light', stem: 'M196 722Q174 696 107 685' },
+  { turn: 'translate(296 693) rotate(40)', color: 'leaf-dark', stem: 'M196 722Q221 702 296 693' },
+  { turn: 'translate(114 597) rotate(198) scale(1.13)', color: 'leaf', stem: 'M196 722Q175 634 114 597' },
+  { turn: 'translate(295 609) rotate(-5) scale(1.08)', color: 'leaf-light', stem: 'M196 722Q221 643 295 609' },
+  { turn: 'translate(209 537) rotate(-68) scale(1.21)', color: 'leaf-dark', stem: 'M196 722Q199 592 209 537' },
+]
+---
+
+<svg viewBox="0 470 400 345" aria-hidden="true">
+  {LEAVES.map(({ turn, color, stem }) => (
+    <g>
+      <path class="stem" d={stem} />
+      <g transform={turn}>
+        <path class={color} d={LEAF} />
+        <path class="vein" d={VEINS} />
+      </g>
+    </g>
+  ))}
+  <path class="pot" d="M132 722h128c6 42-10 78-28 90h-72c-18-12-34-48-28-90z"></path>
+  <path class="bands" d="M134 742h124M137 764h118"></path>
+  <path class="dots" d="M146 753h.1M162 753h.1M178 753h.1M194 753h.1M210 753h.1M226 753h.1M242 753h.1"></path>
+</svg>
+
+<style>
+  svg { overflow: visible; }
+
+  .leaf-dark { fill: var(--leaf-dark); }
+  .leaf { fill: var(--leaf); }
+  .leaf-light { fill: var(--leaf-light); }
+  .pot { fill: var(--sand); }
+
+  .stem,
+  .vein,
+  .bands,
+  .dots {
+    fill: none;
+    stroke-linecap: round;
+  }
+
+  .stem { stroke: var(--leaf-dark); stroke-width: 5; }
+  .vein { stroke: var(--sand); stroke-width: 1.5; opacity: 0.3; }
+  .bands { stroke: var(--green); stroke-width: 5; }
+  .dots { stroke: var(--rust); stroke-width: 9; }
+</style>
