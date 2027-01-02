@@ -113,16 +113,17 @@ const ELSEWHERE = [
     padding-block: 0.6rem;
   }
 
+  /* On a phone the three plants fill the width of the wall, so none of it looks left over. */
   .plants {
     display: flex;
-    justify-content: flex-end;
+    justify-content: space-between;
     align-items: flex-end;
     gap: clamp(1.2rem, 2.4vw, 2.2rem);
   }
 
   .plant {
-    flex: none;
-    inline-size: clamp(4rem, 7.5vw, 7.5rem);
+    inline-size: clamp(4rem, 22vw, 7.5rem);
+    min-inline-size: 0; /* Lets them shrink when the text, and everything with it, is very large. */
     margin-block-end: -3px; /* The pots end a little above the edge of their drawing. */
     overflow: visible;
   }
@@ -130,6 +131,7 @@ const ELSEWHERE = [
   @media (min-width: 48rem) {
     footer { grid-template-columns: minmax(0, 1fr) auto; }
     .words { padding-block-end: var(--space-l); }
+    .plant { inline-size: clamp(4rem, 7.5vw, 7.5rem); }
   }
 
   .leaf-dark { fill: var(--leaf-dark); }
